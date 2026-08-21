@@ -9,6 +9,10 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>VIPACH for Business | Stratégiai diagnózis és Digitális Entitás Audit</title>
+  <style>
+    html,body{margin:0;min-height:100%;background:#f6f4ef;color:#071d33;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+    .boot{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center}.boot strong{display:block;font-size:1.05rem;margin-bottom:8px}.boot span{font-size:.9rem;color:#6d7480}
+  </style>
   <script>
     (() => {
       'use strict';
@@ -16,15 +20,14 @@
       const AUTH_KEY = 'entity_deep_search_unlocked_v1';
       const DRAFT_KEY = 'vipach_entity_audit_draft_v35';
       const MAX_DRAFT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+      const FORM_SOURCE = './index-google-workspace-final.html';
 
-      // A jelszókapu megszűnt. A régi session-kulcsot csak azért állítjuk be,
-      // hogy a karbantartott teljes űrlapfájl minden belépésnél azonnal megnyíljon.
       try {
         sessionStorage.setItem(AUTH_KEY, 'true');
       } catch (_) {}
 
-      // Adatminimalizálás: a helyi böngészős űrlapmentés legfeljebb 7 napig él.
-      // Sérült, dátum nélküli vagy lejárt mentést automatikusan eltávolítunk.
+      // Adatminimalizálás: sérült, dátum nélküli vagy 7 napnál régebbi
+      // helyi űrlapmentés automatikusan törlődik a betöltés előtt.
       try {
         const rawDraft = localStorage.getItem(DRAFT_KEY);
         if (rawDraft) {
@@ -40,18 +43,80 @@
         }
       } catch (_) {}
 
-      // Fix cél: nincs felhasználó által befolyásolható redirect.
-      window.location.replace('./index-google-workspace-final.html');
+      const normalizePasswordlessCopy = (html) => html
+        .replace(
+          'Jelszóval védett VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap form.vipach.at domainen.',
+          'VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap a form.vipach.at domainen.'
+        )
+        .replace(
+          'Az űrlap jelszóval védett, noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ.',
+          'Az űrlap noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ.'
+        )
+        .replace(
+          'Ez az űrlap nem nyilvános marketingfelület, hanem jelszóval védett stratégiai diagnosztikai eszköz.',
+          'Ez az űrlap nem nyilvános marketingfelület, hanem stratégiai diagnosztikai eszköz.'
+        )
+        .replace(
+          '<strong>Blattlinie / oldal célja:</strong> jelszóval védett stratégiai diagnosztikai űrlap',
+          '<strong>Blattlinie / oldal célja:</strong> stratégiai diagnosztikai űrlap'
+        )
+        .replace(
+          'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása és a jelszó megadása után a korábban kitöltött mezők visszatöltődnek.',
+          'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek.'
+        )
+        .replace(
+          '<body class="locked">',
+          '<body class="unlocked">'
+        )
+        .replace(
+          /\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/,
+          '\n'
+        )
+        .replace(
+          '<main id="protectedContent" hidden>',
+          '<main id="protectedContent">'
+        );
+
+      const boot = async () => {
+        try {
+          const response = await fetch(FORM_SOURCE, {
+            cache: 'no-store',
+            credentials: 'same-origin',
+            redirect: 'error'
+          });
+          if (!response.ok) throw new Error('Form source HTTP ' + response.status);
+
+          const source = await response.text();
+          const rendered = normalizePasswordlessCopy(source);
+
+          // A kérdőív a gyökér URL-en marad. Így a backend által használt
+          // ?sent=1 visszatérés is https://form.vipach.at/?sent=1 marad.
+          document.open('text/html', 'replace');
+          document.write(rendered);
+          document.close();
+        } catch (error) {
+          console.error('VIPACH form bootstrap failed', error);
+          const bootNode = document.getElementById('boot');
+          if (bootNode) {
+            bootNode.innerHTML = '<div><strong>A kérdőív betöltése nem sikerült.</strong><span>Kérjük, frissítse az oldalt. Ha a hiba megmarad, írjon az office@vipach.at címre.</span></div>';
+          }
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot, { once: true });
+      } else {
+        boot();
+      }
     })();
   </script>
 </head>
 <body>
+  <main class="boot" id="boot" aria-live="polite">
+    <div><strong>VIPACH for Business</strong><span>A stratégiai diagnózis betöltése…</span></div>
+  </main>
   <noscript>
-    <main>
-      <h1>VIPACH for Business stratégiai diagnózis</h1>
-      <p>A kérdőív interaktív funkcióihoz JavaScript szükséges.</p>
-      <p><a href="./index-google-workspace-final.html">Kérdőív megnyitása</a></p>
-    </main>
+    <main class="boot"><div><strong>JavaScript szükséges.</strong><span>A kérdőív interaktív funkciói JavaScriptet igényelnek.</span></div></main>
   </noscript>
 </body>
 </html>
