@@ -12,12 +12,35 @@
   <script>
     (() => {
       'use strict';
-      // A korábbi kliensoldali jelszókapu megszűnt. Az éles belépési pont
-      // kizárólag a saját, fix űrlapfájlra navigál; nincs felhasználó által
-      // befolyásolható redirect cél.
+
+      const AUTH_KEY = 'entity_deep_search_unlocked_v1';
+      const DRAFT_KEY = 'vipach_entity_audit_draft_v35';
+      const MAX_DRAFT_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+      // A jelszókapu megszűnt. A régi session-kulcsot csak azért állítjuk be,
+      // hogy a karbantartott teljes űrlapfájl minden belépésnél azonnal megnyíljon.
       try {
-        sessionStorage.setItem('entity_deep_search_unlocked_v1', 'true');
+        sessionStorage.setItem(AUTH_KEY, 'true');
       } catch (_) {}
+
+      // Adatminimalizálás: a helyi böngészős űrlapmentés legfeljebb 7 napig él.
+      // Sérült, dátum nélküli vagy lejárt mentést automatikusan eltávolítunk.
+      try {
+        const rawDraft = localStorage.getItem(DRAFT_KEY);
+        if (rawDraft) {
+          let shouldDelete = false;
+          try {
+            const saved = JSON.parse(rawDraft);
+            const savedAt = saved && saved.savedAt ? Date.parse(saved.savedAt) : NaN;
+            shouldDelete = !Number.isFinite(savedAt) || (Date.now() - savedAt) > MAX_DRAFT_AGE_MS;
+          } catch (_) {
+            shouldDelete = true;
+          }
+          if (shouldDelete) localStorage.removeItem(DRAFT_KEY);
+        }
+      } catch (_) {}
+
+      // Fix cél: nincs felhasználó által befolyásolható redirect.
       window.location.replace('./index-google-workspace-final.html');
     })();
   </script>
