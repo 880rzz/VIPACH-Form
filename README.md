@@ -2,7 +2,7 @@
 
 Domain: `form.vipach.at`
 
-Ez a jelszóval védett űrlap a business.vipach.at kapcsolatfelvétel utáni stratégiai diagnosztikai kérdőíve.
+Ez az űrlap a business.vipach.at kapcsolatfelvétel utáni stratégiai diagnosztikai kérdőíve. A korábbi kliensoldali jelszókapu megszűnt; a fő domain közvetlenül a kérdőívre visz.
 
 ## Fő javítások
 
@@ -14,9 +14,10 @@ Ez a jelszóval védett űrlap a business.vipach.at kapcsolatfelvétel utáni st
 - AI-eszközök használata emberi kontroll melletti elemzési segédeszközként megfogalmazva.
 - Számlázási mezők adatminimalizálási okból nem kötelezők az auditindítási szakaszban.
 - Google Apps Script endpoint beállítva és source check form.vipach.at domainre szigorítva.
+- A böngészőben tárolt helyi űrlapmentés a fő belépési ponton legfeljebb 7 napig él; lejárt vagy sérült mentés automatikusan törlődik.
 
 ## Fontos élesítési ellenőrzés
 
-A Google Apps Script `google-apps-script-Code.gs` fájlban a `STRICT_SOURCE_CHECK: true`, ezért az éles formot `https://form.vipach.at` alatt kell tesztelni.
+A Google Apps Script deployment változatlan. A frontend hardening nem igényel Apps Script-módosítást vagy új Web App telepítést.
 
-Ha lokális tesztelés kell, ideiglenesen állítsa `STRICT_SOURCE_CHECK: false` értékre, vagy adja hozzá a lokális URL prefixet az `ALLOWED_SOURCE_PREFIXES` listához.
+A `google-apps-script-Code.gs` fájlban jelenleg `STRICT_SOURCE_CHECK: true`, ezért az éles formot `https://form.vipach.at` alatt kell tesztelni.
