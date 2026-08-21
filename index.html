@@ -4,18 +4,31 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate" />
-  <title>VIPACH for Business | Stratégiai diagnózis és Digitális Entitás Audit űrlap</title>
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>VIPACH for Business | Stratégiai diagnózis és Digitális Entitás Audit</title>
   <script>
-    // A korábbi kliensoldali jelszókapu megszüntetve.
-    // A meglévő teljes űrlapoldal ugyanebben a sessionben automatikusan feloldva nyílik meg.
-    sessionStorage.setItem('entity_deep_search_unlocked_v1', 'true');
-    window.location.replace('./index-google-workspace-final.html');
+    (() => {
+      'use strict';
+      // A korábbi kliensoldali jelszókapu megszűnt. Az éles belépési pont
+      // kizárólag a saját, fix űrlapfájlra navigál; nincs felhasználó által
+      // befolyásolható redirect cél.
+      try {
+        sessionStorage.setItem('entity_deep_search_unlocked_v1', 'true');
+      } catch (_) {}
+      window.location.replace('./index-google-workspace-final.html');
+    })();
   </script>
 </head>
 <body>
   <noscript>
-    A kérdőív megnyitásához JavaScript szükséges.
-    <a href="./index-google-workspace-final.html">Kérdőív megnyitása</a>
+    <main>
+      <h1>VIPACH for Business stratégiai diagnózis</h1>
+      <p>A kérdőív interaktív funkcióihoz JavaScript szükséges.</p>
+      <p><a href="./index-google-workspace-final.html">Kérdőív megnyitása</a></p>
+    </main>
   </noscript>
 </body>
 </html>
