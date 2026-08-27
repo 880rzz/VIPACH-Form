@@ -22,3 +22,5 @@ jobs:
           node-version: '22'
       - name: Verify multilingual and backend contract
         run: node qa/i18n-contract-check.mjs
+      - name: Verify residual translation coverage
+        run: node qa/i18n-coverage-check.mjs
