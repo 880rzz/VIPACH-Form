@@ -53,6 +53,24 @@ dynamicI18n.includes('const exact = new Map(Object.entries')
   ? fail('legacy duplicated EN/DE runtime dictionary still present')
   : pass('duplicated dynamic EN/DE dictionary removed');
 
+const requiredShellKeys = [
+  'shell.kicker',
+  'shell.hero.title',
+  'shell.hero.intro',
+  'shell.explainer.title',
+  'shell.diagnosis.title',
+  'shell.diagnosis.body',
+  'shell.deliverables.title',
+  'shell.form.status',
+  'shell.form.howTo',
+  'shell.form.basic'
+];
+for (const key of requiredShellKeys) {
+  keyed.includes(`'${key}'`) ? pass(`keyed shell contract: ${key}`) : fail(`missing keyed shell contract: ${key}`);
+}
+keyed.includes('bindShellText') ? pass('shell content binder enabled') : fail('shell content binder missing');
+keyed.includes("dataset.i18nKeyedVersion = '3'") ? pass('keyed i18n schema version 3 enabled') : fail('keyed i18n schema version is below 3');
+
 formI18n.includes('page_language') ? pass('page_language submission metadata enabled') : fail('page_language metadata missing');
 formI18n.includes("searchParams.set('lang', lang)") ? pass('return URL preserves language') : fail('return URL language preservation missing');
 
