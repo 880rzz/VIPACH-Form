@@ -24,9 +24,13 @@ jobs:
         run: node build/build-form.mjs
       - name: Run multilingual contract QA
         run: node qa/i18n-contract-check.mjs
+      - name: Run residual translation coverage QA
+        run: node qa/i18n-coverage-check.mjs
       - name: Verify no runtime bootstrap remains in built HTML
         run: |
           ! grep -q "document.write" dist/index.html
           ! grep -q "index-google-workspace-final.html" dist/index.html
           grep -q "vipach-i18n-keyed.js" dist/index.html
+          grep -q "vipach-i18n-fields.js" dist/index.html
+          grep -q "VIPACH_I18N_FIELDS_TAIL" dist/vipach-i18n-fields.js
           grep -q "page_language" vipach-i18n-form.js
