@@ -1,0 +1,32 @@
+name: Static production build
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [refactor/static-build-deploy]
+
+permissions:
+  contents: read
+
+jobs:
+  build-static-form:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build static production form
+        run: node build/build-form.mjs
+      - name: Run multilingual contract QA
+        run: node qa/i18n-contract-check.mjs
+      - name: Verify no runtime bootstrap remains in built HTML
+        run: |
+          ! grep -q "document.write" dist/index.html
+          ! grep -q "index-google-workspace-final.html" dist/index.html
+          grep -q "vipach-i18n-keyed.js" dist/index.html
+          grep -q "page_language" vipach-i18n-form.js
