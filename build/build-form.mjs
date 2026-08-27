@@ -36,13 +36,15 @@ html = html
   .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
   .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">');
 
+// Keyed i18n loads first and takes ownership of migrated elements before
+// sentence-based compatibility translators run.
 const scripts = [
+  'vipach-i18n-keyed.js',
   'vipach-i18n-extra.js',
   'vipach-i18n-legal.js',
   'vipach-i18n.js',
   'vipach-i18n-form.js',
-  'vipach-i18n-dynamic.js',
-  'vipach-i18n-keyed.js'
+  'vipach-i18n-dynamic.js'
 ];
 
 const scriptTags = scripts.map((file) => `<script src="./${file}" defer></script>`).join('\n');
@@ -64,7 +66,8 @@ const assertions = [
   [built.includes(`action="${endpoint}"`), 'Apps Script endpoint must remain unchanged'],
   [built.includes('<body class="unlocked">'), 'production form must render directly'],
   [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
-  [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded']
+  [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded'],
+  [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n.js'), 'keyed i18n must load before legacy sentence translator']
 ];
 
 let failed = false;
