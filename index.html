@@ -26,8 +26,6 @@
         sessionStorage.setItem(AUTH_KEY, 'true');
       } catch (_) {}
 
-      // Adatminimalizálás: sérült, dátum nélküli vagy 7 napnál régebbi
-      // helyi űrlapmentés automatikusan törlődik a betöltés előtt.
       try {
         const rawDraft = localStorage.getItem(DRAFT_KEY);
         if (rawDraft) {
@@ -75,6 +73,10 @@
         .replace(
           '<main id="protectedContent" hidden>',
           '<main id="protectedContent">'
+        )
+        .replace(
+          '</head>',
+          '<script src="./vipach-i18n.js" defer><\/script>\n</head>'
         );
 
       const boot = async () => {
@@ -89,8 +91,6 @@
           const source = await response.text();
           const rendered = normalizePasswordlessCopy(source);
 
-          // A kérdőív a gyökér URL-en marad. Így a backend által használt
-          // ?sent=1 visszatérés is https://form.vipach.at/?sent=1 marad.
           document.open('text/html', 'replace');
           document.write(rendered);
           document.close();
