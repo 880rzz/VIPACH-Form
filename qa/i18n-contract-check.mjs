@@ -13,14 +13,9 @@ const formI18n = read('vipach-i18n-form.js');
 const dynamicI18n = read('vipach-i18n-dynamic.js');
 
 const requiredScripts = [
-  'vipach-i18n-extra.js',
-  'vipach-i18n-legal.js',
-  'vipach-i18n.js',
-  'vipach-i18n-form.js',
-  'vipach-i18n-dynamic.js',
-  'vipach-i18n-keyed.js'
+  'vipach-i18n-extra.js', 'vipach-i18n-legal.js', 'vipach-i18n.js',
+  'vipach-i18n-form.js', 'vipach-i18n-dynamic.js', 'vipach-i18n-keyed.js'
 ];
-
 for (const script of requiredScripts) {
   index.includes(script) ? pass(`bootstrap includes ${script}`) : fail(`bootstrap missing ${script}`);
 }
@@ -54,22 +49,39 @@ dynamicI18n.includes('const exact = new Map(Object.entries')
   : pass('duplicated dynamic EN/DE dictionary removed');
 
 const requiredShellKeys = [
-  'shell.kicker',
-  'shell.hero.title',
-  'shell.hero.intro',
-  'shell.explainer.title',
-  'shell.diagnosis.title',
-  'shell.diagnosis.body',
-  'shell.deliverables.title',
-  'shell.form.status',
-  'shell.form.howTo',
-  'shell.form.basic'
+  'shell.kicker','shell.hero.title','shell.hero.intro','shell.explainer.title',
+  'shell.diagnosis.title','shell.diagnosis.body','shell.deliverables.title',
+  'shell.form.status','shell.form.howTo','shell.form.basic'
 ];
 for (const key of requiredShellKeys) {
   keyed.includes(`'${key}'`) ? pass(`keyed shell contract: ${key}`) : fail(`missing keyed shell contract: ${key}`);
 }
-keyed.includes('bindShellText') ? pass('shell content binder enabled') : fail('shell content binder missing');
-keyed.includes("dataset.i18nKeyedVersion = '3'") ? pass('keyed i18n schema version 3 enabled') : fail('keyed i18n schema version is below 3');
+
+const requiredSectionKeys = [
+  'section.a','section.a1','section.a2','section.a3','section.a4',
+  'section.b','section.b1','section.b2','section.b3','section.b4',
+  'section.c','section.c1','section.c2','section.c3','section.c4','section.c5',
+  'section.c6','section.c7','section.c8','section.c9','section.c10','section.c11',
+  'section.d','section.e'
+];
+for (const key of requiredSectionKeys) {
+  keyed.includes(`'${key}'`) ? pass(`keyed section contract: ${key}`) : fail(`missing keyed section contract: ${key}`);
+}
+
+const requiredOptionKeys = [
+  'option.lang.hu','option.lang.en','option.lang.de','option.lang.multi',
+  'option.focus.owner','option.focus.company','option.focus.ai','option.focus.reputation','option.focus.export','option.focus.succession',
+  'option.research.basic','option.research.deep','option.research.strategic',
+  'option.communication.email','option.communication.phone','option.communication.video','option.communication.message',
+  'option.referral.google','option.referral.ai','option.referral.linkedin','option.referral.referral','option.referral.event','option.referral.other'
+];
+for (const key of requiredOptionKeys) {
+  keyed.includes(`'${key}'`) ? pass(`keyed option contract: ${key}`) : fail(`missing keyed option contract: ${key}`);
+}
+
+keyed.includes('bindKeyedText') ? pass('generic keyed text/option binder enabled') : fail('generic keyed text/option binder missing');
+keyed.includes("dataset.i18nKeyedVersion = '4'") ? pass('keyed i18n schema version 4 enabled') : fail('keyed i18n schema version is below 4');
+keyed.includes('.value =') ? fail('keyed translator must not mutate backend option values') : pass('keyed translator leaves backend option values untouched');
 
 formI18n.includes('page_language') ? pass('page_language submission metadata enabled') : fail('page_language metadata missing');
 formI18n.includes("searchParams.set('lang', lang)") ? pass('return URL preserves language') : fail('return URL language preservation missing');
