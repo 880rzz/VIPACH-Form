@@ -36,10 +36,11 @@ html = html
   .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
   .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">');
 
-// Keyed i18n loads first and takes ownership of migrated elements before
-// sentence-based compatibility translators run.
+// Keyed i18n loads first. Field-ID translations then claim migrated question
+// labels/helpers before sentence-based compatibility translators run.
 const scripts = [
   'vipach-i18n-keyed.js',
+  'vipach-i18n-fields.js',
   'vipach-i18n-extra.js',
   'vipach-i18n-legal.js',
   'vipach-i18n.js',
@@ -54,12 +55,25 @@ fs.writeFileSync(path.join(dist, 'index.html'), html, 'utf8');
 
 for (const file of scripts) {
   const target = path.join(dist, file);
+
+  if (file === 'vipach-i18n-fields.js') {
+    // Keep production to one field/completion asset while allowing source maps
+    // to remain small and reviewable during migration.
+    const bundledFields = [
+      read('vipach-i18n-fields.js'),
+      read('vipach-i18n-fields-tail.js'),
+      read('vipach-i18n-completion.js')
+    ].join('\n\n');
+    fs.writeFileSync(target, bundledFields, 'utf8');
+    continue;
+  }
+
   if (file !== 'vipach-i18n.js') {
     fs.copyFileSync(path.join(root, file), target);
     continue;
   }
 
-  // Production-only compatibility guard: once an element is owned by the
+  // Production-only compatibility guard: once an element is owned by a
   // keyed dictionary, the legacy sentence translator must leave it alone.
   let legacy = read(file);
   const originalGuard = "if (!parent || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;";
@@ -82,6 +96,7 @@ for (const file of ['CNAME', 'robots.txt']) {
 const endpoint = 'https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec';
 const built = read('dist/index.html');
 const builtLegacy = read('dist/vipach-i18n.js');
+const builtFields = read('dist/vipach-i18n-fields.js');
 const assertions = [
   [!built.includes('document.write('), 'production HTML must not contain document.write'],
   [!built.includes("FORM_SOURCE = './index-google-workspace-final.html'"), 'production HTML must not runtime-fetch the source form'],
@@ -89,7 +104,9 @@ const assertions = [
   [built.includes('<body class="unlocked">'), 'production form must render directly'],
   [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
   [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded'],
-  [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n.js'), 'keyed i18n must load before legacy sentence translator'],
+  [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n-fields.js'), 'keyed core must load before field-ID translations'],
+  [built.indexOf('vipach-i18n-fields.js') < built.indexOf('vipach-i18n.js'), 'field-ID translations must load before legacy sentence translator'],
+  [builtFields.includes('VIPACH_I18N_FIELDS') && builtFields.includes('VIPACH_I18N_FIELDS_TAIL') && builtFields.includes('VIPACH_I18N_COMPLETION'), 'field-ID and completion migration modules are bundled into one production asset'],
   [builtLegacy.includes("parent.closest('[data-i18n-key]')"), 'legacy text translator must skip keyed-owned content'],
   [builtLegacy.includes("el.closest('[data-i18n-key]')"), 'legacy attribute translator must skip keyed-owned content']
 ];
