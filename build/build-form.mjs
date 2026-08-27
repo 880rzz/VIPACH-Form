@@ -36,13 +36,15 @@ html = html
   .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
   .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">');
 
+// Keyed i18n loads first and takes ownership of migrated elements before
+// sentence-based compatibility translators run.
 const scripts = [
+  'vipach-i18n-keyed.js',
   'vipach-i18n-extra.js',
   'vipach-i18n-legal.js',
   'vipach-i18n.js',
   'vipach-i18n-form.js',
-  'vipach-i18n-dynamic.js',
-  'vipach-i18n-keyed.js'
+  'vipach-i18n-dynamic.js'
 ];
 
 const scriptTags = scripts.map((file) => `<script src="./${file}" defer></script>`).join('\n');
@@ -50,7 +52,28 @@ html = html.replace('</head>', `${scriptTags}\n</head>`);
 
 fs.writeFileSync(path.join(dist, 'index.html'), html, 'utf8');
 
-for (const file of scripts) fs.copyFileSync(path.join(root, file), path.join(dist, file));
+for (const file of scripts) {
+  const target = path.join(dist, file);
+  if (file !== 'vipach-i18n.js') {
+    fs.copyFileSync(path.join(root, file), target);
+    continue;
+  }
+
+  // Production-only compatibility guard: once an element is owned by the
+  // keyed dictionary, the legacy sentence translator must leave it alone.
+  let legacy = read(file);
+  const originalGuard = "if (!parent || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;";
+  const keyedGuard = "if (!parent || parent.closest('[data-i18n-key]') || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;";
+  if (!legacy.includes(originalGuard)) throw new Error('Legacy i18n text-node guard signature changed');
+  legacy = legacy.replace(originalGuard, keyedGuard);
+
+  const attrLoop = "root.querySelectorAll?.('[aria-label], [title], [placeholder]').forEach((el) => {";
+  const guardedAttrLoop = "root.querySelectorAll?.('[aria-label], [title], [placeholder]').forEach((el) => {\n      if (el.closest('[data-i18n-key]')) return;";
+  if (!legacy.includes(attrLoop)) throw new Error('Legacy i18n attribute loop signature changed');
+  legacy = legacy.replace(attrLoop, guardedAttrLoop);
+  fs.writeFileSync(target, legacy, 'utf8');
+}
+
 for (const file of ['CNAME', 'robots.txt']) {
   const src = path.join(root, file);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dist, file));
@@ -58,13 +81,17 @@ for (const file of ['CNAME', 'robots.txt']) {
 
 const endpoint = 'https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec';
 const built = read('dist/index.html');
+const builtLegacy = read('dist/vipach-i18n.js');
 const assertions = [
   [!built.includes('document.write('), 'production HTML must not contain document.write'],
   [!built.includes("FORM_SOURCE = './index-google-workspace-final.html'"), 'production HTML must not runtime-fetch the source form'],
   [built.includes(`action="${endpoint}"`), 'Apps Script endpoint must remain unchanged'],
   [built.includes('<body class="unlocked">'), 'production form must render directly'],
   [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
-  [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded']
+  [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded'],
+  [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n.js'), 'keyed i18n must load before legacy sentence translator'],
+  [builtLegacy.includes("parent.closest('[data-i18n-key]')"), 'legacy text translator must skip keyed-owned content'],
+  [builtLegacy.includes("el.closest('[data-i18n-key]')"), 'legacy attribute translator must skip keyed-owned content']
 ];
 
 let failed = false;
