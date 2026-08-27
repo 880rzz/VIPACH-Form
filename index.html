@@ -66,12 +66,12 @@
         .replace('<body class="locked">','<body class="unlocked">')
         .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/,'\n')
         .replace('<main id="protectedContent" hidden>','<main id="protectedContent">')
-        .replace('</head>','<script src="./vipach-i18n-extra.js" defer><\/script>\n<script src="./vipach-i18n-legal.js" defer><\/script>\n<script src="./vipach-i18n.js" defer><\/script>\n<script src="./vipach-i18n-form.js" defer><\/script>\n<script src="./vipach-i18n-dynamic.js" defer><\/script>\n</head>');
+        .replace('</head>','<script src="./vipach-i18n-extra.js" defer><\/script>\n<script src="./vipach-i18n-legal.js" defer><\/script>\n<script src="./vipach-i18n.js" defer><\/script>\n<script src="./vipach-i18n-form.js" defer><\/script>\n<script src="./vipach-i18n-dynamic.js" defer><\/script>\n<script src="./vipach-i18n-keyed.js" defer><\/script>\n</head>');
 
       const timeout = (ms) => new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms));
 
       const fetchSource = async () => {
-        const url = FORM_SOURCE + '?v=20260828-2';
+        const url = FORM_SOURCE + '?v=20260828-3';
         const response = await Promise.race([
           fetch(url, {cache:'no-store', credentials:'same-origin', redirect:'follow'}),
           timeout(12000)
@@ -82,7 +82,7 @@
 
       const xhrSource = () => new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('GET', FORM_SOURCE + '?v=20260828-2', true);
+        xhr.open('GET', FORM_SOURCE + '?v=20260828-3', true);
         xhr.timeout = 12000;
         xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve(xhr.responseText) : reject(new Error('XHR ' + xhr.status));
         xhr.onerror = () => reject(new Error('XHR network error'));
