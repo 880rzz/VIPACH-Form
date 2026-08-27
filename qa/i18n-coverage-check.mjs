@@ -10,7 +10,7 @@ const fieldsTail = read('vipach-i18n-fields-tail.js');
 const extra = read('vipach-i18n-extra.js');
 const legal = read('vipach-i18n-legal.js');
 const legacy = read('vipach-i18n.js');
-const completion = fs.existsSync(path.join(root, 'vipach-i18n-completion.js')) ? read('vipach-i18n-completion.js') : '';
+const completion = read('vipach-i18n-completion.js');
 const translationCorpus = [keyed, fields, fieldsTail, extra, legal, legacy, completion]
   .join('\n')
   .replace(/\s+/g, ' ');
@@ -26,7 +26,7 @@ const stripTags = (html) => String(html || '')
   .trim();
 
 const normalizedCorpus = translationCorpus.replace(/\s+/g, ' ');
-const ownedByFieldModule = (id) => fields.includes(`${id}:`) || fieldsTail.includes(`${id}:`);
+const ownedByFieldModule = (id) => fields.includes(`${id}:`) || fieldsTail.includes(`${id}:`) || completion.includes(`${id}:`);
 const translatedSomewhere = (text) => normalizedCorpus.includes(stripTags(text));
 const failures = [];
 let checked = 0;
@@ -40,6 +40,9 @@ const requireCoverage = (kind, id, text, allowFieldOwnership = true) => {
 };
 
 for (const match of form.matchAll(/<label\s+for=["']([^"']+)["'][^>]*>([\s\S]*?)<\/label>/gi)) {
+  // The legacy password gate is removed by the production build and therefore
+  // is not part of the deployed multilingual surface.
+  if (match[1] === 'gatePassword') continue;
   requireCoverage('label', match[1], match[2]);
 }
 for (const match of form.matchAll(/<span\s+class=["']field-help["'][^>]*>([\s\S]*?)<\/span>\s*<(?:input|textarea|select)[^>]*\sid=["']([^"']+)["'][^>]*>/gi)) {
@@ -67,6 +70,9 @@ for (const section of legalAndCommercialSections) {
   for (const match of section.matchAll(/<(summary|h2|h3|p|li|span)[^>]*>([\s\S]*?)<\/\1>/gi)) {
     const clean = stripTags(match[2]);
     if (clean.length < 12 || !hasHungarianSignal(clean)) continue;
+    // Provider identity/address is intentionally language-neutral and must
+    // remain byte-stable across languages for legal identification.
+    if (clean.includes('Schwedenplatz 2') && clean.includes('office@vipach.at')) continue;
     requireCoverage(`legal-commercial-${match[1].toLowerCase()}`, null, clean, false);
   }
 }
