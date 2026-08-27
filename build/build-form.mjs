@@ -1,0 +1,76 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = process.cwd();
+const sourcePath = path.join(root, 'index-google-workspace-final.html');
+const dist = path.join(root, 'dist');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+fs.rmSync(dist, { recursive: true, force: true });
+fs.mkdirSync(dist, { recursive: true });
+
+let html = fs.readFileSync(sourcePath, 'utf8');
+
+html = html
+  .replace(
+    'Jelszóval védett VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap form.vipach.at domainen.',
+    'VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap a form.vipach.at domainen.'
+  )
+  .replace(
+    'Az űrlap jelszóval védett, noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ.',
+    'Az űrlap noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ.'
+  )
+  .replace(
+    'Ez az űrlap nem nyilvános marketingfelület, hanem jelszóval védett stratégiai diagnosztikai eszköz.',
+    'Ez az űrlap nem nyilvános marketingfelület, hanem stratégiai diagnosztikai eszköz.'
+  )
+  .replace(
+    '<strong>Blattlinie / oldal célja:</strong> jelszóval védett stratégiai diagnosztikai űrlap',
+    '<strong>Blattlinie / oldal célja:</strong> stratégiai diagnosztikai űrlap'
+  )
+  .replace(
+    'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása és a jelszó megadása után a korábban kitöltött mezők visszatöltődnek.',
+    'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek.'
+  )
+  .replace('<body class="locked">', '<body class="unlocked">')
+  .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
+  .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">');
+
+const scripts = [
+  'vipach-i18n-extra.js',
+  'vipach-i18n-legal.js',
+  'vipach-i18n.js',
+  'vipach-i18n-form.js',
+  'vipach-i18n-dynamic.js',
+  'vipach-i18n-keyed.js'
+];
+
+const scriptTags = scripts.map((file) => `<script src="./${file}" defer></script>`).join('\n');
+html = html.replace('</head>', `${scriptTags}\n</head>`);
+
+fs.writeFileSync(path.join(dist, 'index.html'), html, 'utf8');
+
+for (const file of scripts) fs.copyFileSync(path.join(root, file), path.join(dist, file));
+for (const file of ['CNAME', 'robots.txt']) {
+  const src = path.join(root, file);
+  if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dist, file));
+}
+
+const endpoint = 'https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec';
+const built = read('dist/index.html');
+const assertions = [
+  [!built.includes('document.write('), 'production HTML must not contain document.write'],
+  [!built.includes("FORM_SOURCE = './index-google-workspace-final.html'"), 'production HTML must not runtime-fetch the source form'],
+  [built.includes(`action="${endpoint}"`), 'Apps Script endpoint must remain unchanged'],
+  [built.includes('<body class="unlocked">'), 'production form must render directly'],
+  [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
+  [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded']
+];
+
+let failed = false;
+for (const [ok, message] of assertions) {
+  if (ok) console.log('PASS:', message);
+  else { console.error('FAIL:', message); failed = true; }
+}
+if (failed) process.exit(1);
+console.log(`Built static production form: ${path.relative(root, path.join(dist, 'index.html'))}`);
