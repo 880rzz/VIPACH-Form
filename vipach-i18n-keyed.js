@@ -42,9 +42,90 @@
     'form.billing.vat.label': { hu: 'EU-s adószám / közösségi adószám', en: 'EU VAT ID', de: 'EU-Umsatzsteuer-ID' },
     'form.billing.po.label': { hu: 'Megrendelésszám / PO szám', en: 'Purchase order / PO number', de: 'Bestellnummer / PO-Nummer' },
     'form.billing.reference.label': { hu: 'Számlán feltüntetendő referencia', en: 'Reference to appear on the invoice', de: 'Referenz auf der Rechnung' },
+
     'button.clearDraft': { hu: 'HELYI MENTÉS TÖRLÉSE', en: 'CLEAR LOCAL DRAFT', de: 'LOKALEN ENTWURF LÖSCHEN' },
     'button.reset': { hu: 'ŰRLAP TÖRLÉSE', en: 'RESET FORM', de: 'FORMULAR ZURÜCKSETZEN' },
-    'button.submit': { hu: 'AUDIT ELINDÍTÁSA', en: 'START AUDIT', de: 'AUDIT STARTEN' }
+    'button.submit': { hu: 'AUDIT ELINDÍTÁSA', en: 'START AUDIT', de: 'AUDIT STARTEN' },
+    'button.submitting': { hu: 'KÜLDÉS FOLYAMATBAN...', en: 'SUBMITTING...', de: 'WIRD GESENDET...' },
+
+    'runtime.autosave.unavailable': {
+      hu: 'A böngésző helyi tárhelye nem elérhető, ezért az automatikus mentés nem aktív. Kapcsolja ki a privát módot vagy engedélyezze az oldaladatokat.',
+      en: 'Local browser storage is unavailable, so autosave is not active. Disable private browsing or allow site data to use autosave.',
+      de: 'Der lokale Browserspeicher ist nicht verfügbar; die automatische Speicherung ist daher nicht aktiv. Deaktivieren Sie den privaten Modus oder erlauben Sie Websitedaten.'
+    },
+    'runtime.autosave.active': {
+      hu: 'Automatikus mentés aktív ebben a böngészőben. A kitöltés újraindítás után is visszatölthető.',
+      en: 'Autosave is active in this browser. Your entries can be restored after restarting the browser.',
+      de: 'Die automatische Speicherung ist in diesem Browser aktiv. Ihre Eingaben können auch nach einem Neustart wiederhergestellt werden.'
+    },
+    'runtime.autosave.corrupt': {
+      hu: 'A korábbi helyi mentés sérült volt, ezért törölve lett. Az automatikus mentés újraindult.',
+      en: 'The previous local draft was corrupted and has been removed. Autosave has restarted.',
+      de: 'Der vorherige lokale Entwurf war beschädigt und wurde gelöscht. Die automatische Speicherung wurde neu gestartet.'
+    },
+    'runtime.autosave.failed': {
+      hu: 'A helyi mentés nem sikerült. A böngésző tárhelye lehet, hogy megtelt vagy tiltva van.',
+      en: 'The local draft could not be saved. Browser storage may be full or blocked.',
+      de: 'Der lokale Entwurf konnte nicht gespeichert werden. Der Browserspeicher ist möglicherweise voll oder blockiert.'
+    },
+    'runtime.progress.zero': {
+      hu: 'Kezdje az alapadatokkal. A kitöltési állapot most 0%, mert az űrlap még tiszta lappal indul.',
+      en: 'Start with the basic information. Completion is currently 0% because the form is still empty.',
+      de: 'Beginnen Sie mit den Grunddaten. Der Ausfüllstatus liegt derzeit bei 0 %, da das Formular noch leer ist.'
+    },
+    'runtime.progress.low': {
+      hu: 'Kezdje az alapadatokkal és az audit fókuszával. A többi blokk zárva marad, hogy ne legyen ijesztő a folyamat.',
+      en: 'Start with the basic information and audit focus. The remaining sections stay collapsed to keep the process manageable.',
+      de: 'Beginnen Sie mit den Grunddaten und dem Audit-Schwerpunkt. Die übrigen Bereiche bleiben zunächst geschlossen, damit der Prozess übersichtlich bleibt.'
+    },
+    'runtime.progress.mid': {
+      hu: 'Jó úton halad. A legértékesebb válaszok általában ott születnek, ahol a múlt, a jelen és a cél végre egy mondatba kerül.',
+      en: 'You are making good progress. The most valuable answers usually emerge where past, present and objective finally connect.',
+      de: 'Sie kommen gut voran. Die wertvollsten Antworten entstehen meist dort, wo Vergangenheit, Gegenwart und Zielbild zusammenfinden.'
+    },
+    'runtime.progress.high': {
+      hu: 'Már csak a kötelező jogi és elfogadási pontok hiányozhatnak. A 96 órás audit innen tud tisztán elindulni.',
+      en: 'Only the mandatory legal and acknowledgement items may still be missing. From here, the 96-hour audit can begin on a clear basis.',
+      de: 'Möglicherweise fehlen nur noch die verpflichtenden rechtlichen Bestätigungen. Von hier aus kann das 96-Stunden-Audit auf einer klaren Grundlage starten.'
+    },
+    'runtime.progress.complete': {
+      hu: 'Minden kötelező pont kész. Beküldés után indulhat a 96 órás deep search alapú előkészítés.',
+      en: 'All mandatory items are complete. After submission, the 96-hour deep-search preparation can begin.',
+      de: 'Alle Pflichtangaben sind vollständig. Nach dem Absenden kann die 96-stündige Deep-Search-Vorbereitung beginnen.'
+    },
+    'runtime.validation.focus': {
+      hu: 'Kérjük, válasszon legalább egy audit fókuszt: személyes márka, cég/márka, AI-érthetőség vagy piaci cél.',
+      en: 'Please select at least one audit focus: personal brand, company/brand, AI readiness or market objective.',
+      de: 'Bitte wählen Sie mindestens einen Audit-Schwerpunkt: Personenmarke, Unternehmen/Marke, KI-Verständlichkeit oder Marktziel.'
+    },
+    'runtime.validation.owner': {
+      hu: 'Személyes márka fókusz esetén kérjük, adja meg a tulajdonos / ügyvezető nevét.',
+      en: 'For a personal-brand focus, please enter the name of the owner or managing director.',
+      de: 'Bei Schwerpunkt Personenmarke geben Sie bitte den Namen des Eigentümers bzw. Geschäftsführers an.'
+    },
+    'runtime.validation.company': {
+      hu: 'Cég vagy márka fókusz esetén kérjük, adja meg legalább a cég/márka nevét vagy weboldalát.',
+      en: 'For a company or brand focus, please provide at least the company/brand name or website.',
+      de: 'Bei Schwerpunkt Unternehmen oder Marke geben Sie bitte mindestens den Unternehmens-/Markennamen oder die Website an.'
+    },
+    'runtime.validation.terms': {
+      hu: 'Kérjük, erősítse meg, hogy elfogadta az általános szakmai tanácsadási feltételeket.',
+      en: 'Please confirm that you accept the general professional consulting terms.',
+      de: 'Bitte bestätigen Sie, dass Sie die allgemeinen Bedingungen für professionelle Beratungsleistungen akzeptieren.'
+    },
+    'runtime.validation.commercial': {
+      hu: 'Kérjük, erősítse meg, hogy megértette: ez a felmérés 2 000 EUR szakmai értékű, de csak előzetes írásos visszaigazolás alapján díjmentes; az esetleges későbbi megvalósítás külön ajánlat alapján történik.',
+      en: 'Please confirm that you understand: this assessment has a professional value of EUR 2,000 but is free of charge only with prior written confirmation; any subsequent implementation is subject to a separate proposal.',
+      de: 'Bitte bestätigen Sie, dass Sie verstanden haben: Diese Analyse hat einen fachlichen Wert von 2.000 EUR, ist jedoch nur nach vorheriger schriftlicher Bestätigung kostenfrei; eine spätere Umsetzung erfolgt auf Basis eines separaten Angebots.'
+    },
+    'runtime.fields.none': { hu: 'Nincs megjeleníthető mező.', en: 'No fields to display.', de: 'Keine anzeigbaren Felder.' },
+    'runtime.progress.percent': { hu: '{value}% kész', en: '{value}% complete', de: '{value} % abgeschlossen' },
+    'runtime.autosave.saved': { hu: 'Automatikusan mentve: {value}', en: 'Automatically saved: {value}', de: 'Automatisch gespeichert: {value}' },
+    'runtime.autosave.restored': {
+      hu: 'Korábbi helyi mentés visszatöltve: {value}. A mezők újraindítás után is megmaradtak.',
+      en: 'Previous local draft restored: {value}. Your entries remain available after restarting the browser.',
+      de: 'Vorheriger lokaler Entwurf wiederhergestellt: {value}. Ihre Eingaben bleiben auch nach einem Neustart verfügbar.'
+    }
   };
 
   const bindings = {
@@ -80,6 +161,10 @@
   };
 
   const get = (key, locale = lang) => messages[key]?.[locale] || messages[key]?.hu || key;
+  const format = (key, vars = {}, locale = lang) => Object.entries(vars).reduce(
+    (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
+    get(key, locale)
+  );
 
   const bindLabel = (fieldId, key) => {
     const field = document.getElementById(fieldId);
@@ -111,12 +196,13 @@
       if (!el.disabled) el.textContent = get(key);
     });
     document.documentElement.dataset.i18nKeyed = 'true';
-    document.documentElement.dataset.i18nKeyedVersion = '1';
+    document.documentElement.dataset.i18nKeyedVersion = '2';
   };
 
   window.VIPACH_I18N_KEYS = Object.freeze({
     language: lang,
     get,
+    format,
     messages,
     apply
   });
