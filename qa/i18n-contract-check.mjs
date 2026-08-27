@@ -10,6 +10,7 @@ const index = read('index.html');
 const form = read('index-google-workspace-final.html');
 const keyed = read('vipach-i18n-keyed.js');
 const formI18n = read('vipach-i18n-form.js');
+const dynamicI18n = read('vipach-i18n-dynamic.js');
 
 const requiredScripts = [
   'vipach-i18n-extra.js',
@@ -41,6 +42,17 @@ for (const language of ['hu','en','de']) {
 }
 
 keyed.includes('data-i18n-key') || keyed.includes('i18nKey') ? pass('stable i18n keys enabled') : fail('stable i18n keys not enabled');
+keyed.includes('runtime.autosave.active') && keyed.includes('runtime.validation.focus')
+  ? pass('runtime translations centralized in keyed dictionary')
+  : fail('runtime keyed messages missing');
+keyed.includes('const format =') ? pass('parameterized keyed formatter enabled') : fail('keyed formatter missing');
+dynamicI18n.includes('window.VIPACH_I18N_KEYS')
+  ? pass('dynamic translator consumes keyed API')
+  : fail('dynamic translator is not using keyed API');
+dynamicI18n.includes('const exact = new Map(Object.entries')
+  ? fail('legacy duplicated EN/DE runtime dictionary still present')
+  : pass('duplicated dynamic EN/DE dictionary removed');
+
 formI18n.includes('page_language') ? pass('page_language submission metadata enabled') : fail('page_language metadata missing');
 formI18n.includes("searchParams.set('lang', lang)") ? pass('return URL preserves language') : fail('return URL language preservation missing');
 
