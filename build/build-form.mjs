@@ -57,11 +57,12 @@ for (const file of scripts) {
   const target = path.join(dist, file);
 
   if (file === 'vipach-i18n-fields.js') {
-    // Keep production to one field-ID module while allowing the source map to
-    // be maintained in small, reviewable migration units.
+    // Keep production to one field/completion asset while allowing source maps
+    // to remain small and reviewable during migration.
     const bundledFields = [
       read('vipach-i18n-fields.js'),
-      read('vipach-i18n-fields-tail.js')
+      read('vipach-i18n-fields-tail.js'),
+      read('vipach-i18n-completion.js')
     ].join('\n\n');
     fs.writeFileSync(target, bundledFields, 'utf8');
     continue;
@@ -105,7 +106,7 @@ const assertions = [
   [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded'],
   [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n-fields.js'), 'keyed core must load before field-ID translations'],
   [built.indexOf('vipach-i18n-fields.js') < built.indexOf('vipach-i18n.js'), 'field-ID translations must load before legacy sentence translator'],
-  [builtFields.includes('VIPACH_I18N_FIELDS') && builtFields.includes('VIPACH_I18N_FIELDS_TAIL'), 'field-ID migration modules are bundled into one production asset'],
+  [builtFields.includes('VIPACH_I18N_FIELDS') && builtFields.includes('VIPACH_I18N_FIELDS_TAIL') && builtFields.includes('VIPACH_I18N_COMPLETION'), 'field-ID and completion migration modules are bundled into one production asset'],
   [builtLegacy.includes("parent.closest('[data-i18n-key]')"), 'legacy text translator must skip keyed-owned content'],
   [builtLegacy.includes("el.closest('[data-i18n-key]')"), 'legacy attribute translator must skip keyed-owned content']
 ];
