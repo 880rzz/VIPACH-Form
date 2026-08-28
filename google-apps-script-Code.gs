@@ -5,14 +5,15 @@
  * 1) Fogadja a HTML form POST beküldését.
  * 2) Archiválja a teljes beküldést Google Sheetbe.
  * 3) Email értesítést küld a Google Business / Workspace email címre.
- * 4) Sikeres beküldés után visszairányítja a felhasználót a form ?sent=1 URL-re.
+ * 4) A kitöltőnek a beküldés nyelvén visszaigazoló emailt küld.
+ * 5) Sikeres beküldés után a megfelelő HU / EN / DE sikeroldalra irányít.
  */
 
 const CONFIG = {
   RECIPIENT_EMAIL: 'office@vipach.at',
   SPREADSHEET_NAME: 'Digitális Entitás Audit – beküldések',
   SHEET_NAME: 'Beküldések',
-  DEFAULT_SUCCESS_URL: 'https://form.vipach.at/?sent=1',
+  DEFAULT_SUCCESS_URL: 'https://form.vipach.at/hu/success/',
 
   // Élesítés után átállítható true-ra, ha csak a saját domainről engednéd a beküldést.
   STRICT_SOURCE_CHECK: true,
@@ -37,8 +38,7 @@ function doPost(e) {
 
   try {
     if (payload._honey && String(payload._honey).trim()) {
-      // Botnak tűnő beküldés: nem küldünk emailt, nem írunk éles sort, de nem áruljuk el a botnak.
-      return redirectHtml_(payload._next || CONFIG.DEFAULT_SUCCESS_URL);
+      return redirectHtml_(successUrlForPayload_(payload));
     }
 
     validateSource_(payload);
@@ -52,7 +52,14 @@ function doPost(e) {
       appendToSheet_(payload, 'Email hibák');
     }
 
-    return redirectHtml_(payload._next || CONFIG.DEFAULT_SUCCESS_URL);
+    try {
+      sendClientConfirmationEmail_(payload);
+    } catch (confirmationError) {
+      payload.clientConfirmationError = String(confirmationError && confirmationError.message ? confirmationError.message : confirmationError);
+      appendToSheet_(payload, 'Email hibák');
+    }
+
+    return redirectHtml_(successUrlForPayload_(payload));
   } catch (error) {
     const safeMessage = String(error && error.message ? error.message : error);
     try {
@@ -80,6 +87,7 @@ function testSetup() {
     email: CONFIG.RECIPIENT_EMAIL,
     companyName: 'Teszt Cég',
     clientPageUrl: 'manual-test',
+    page_language: 'hu',
     'Teljes kérdések és válaszok': 'Ez egy teszt beküldés. Ha ezt megkapod emailben és látod a Google Sheetben, a backend működik.',
     serverTimestamp: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss'),
     serverTimestampIso: new Date().toISOString(),
@@ -137,12 +145,15 @@ function appendToSheet_(payload, sheetNameOverride) {
     'companyName',
     'companyWebsite',
     'auditFocus',
+    'page_language',
+    'preferredLanguage',
     'billingName',
     'billingEmail',
     'Teljes kérdések és válaszok',
     'clientPageUrl',
     'clientUserAgent',
     'emailSendError',
+    'clientConfirmationError',
   ];
 
   const payloadKeys = Object.keys(payload).filter((key) => key !== '_honey');
@@ -185,8 +196,7 @@ function getOrCreateSpreadsheet_() {
 }
 
 function getOrCreateSheet_(ss, sheetName) {
-  const sheet = ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
-  return sheet;
+  return ss.getSheetByName(sheetName) || ss.insertSheet(sheetName);
 }
 
 function getHeaders_(sheet) {
@@ -214,6 +224,7 @@ function sendNotificationEmail_(payload, sheetUrl) {
     ['Email', senderEmail],
     ['Cég / márka', company],
     ['Weboldal', payload.companyWebsite || ''],
+    ['Oldal nyelve', resolveLanguage_(payload).toUpperCase()],
     ['Forrásoldal', payload.clientPageUrl || payload.formSourceUrl || ''],
     ['Google Sheet archívum', sheetUrl],
   ].map((row) => '<tr><th style="text-align:left;padding:8px;border-bottom:1px solid #e5e7eb;background:#f9fafb;width:180px">' + escapeHtml_(row[0]) + '</th><td style="padding:8px;border-bottom:1px solid #e5e7eb">' + linkOrText_(row[1]) + '</td></tr>').join('');
@@ -232,6 +243,7 @@ function sendNotificationEmail_(payload, sheetUrl) {
     'Név: ' + senderName + '\n' +
     'Email: ' + senderEmail + '\n' +
     'Cég / márka: ' + company + '\n' +
+    'Oldal nyelve: ' + resolveLanguage_(payload).toUpperCase() + '\n' +
     'Google Sheet archívum: ' + sheetUrl + '\n\n' +
     'Teljes kérdések és válaszok:\n\n' +
     (fullAnswers || JSON.stringify(payload, null, 2));
@@ -249,6 +261,70 @@ function sendNotificationEmail_(payload, sheetUrl) {
   }
 
   MailApp.sendEmail(mailOptions);
+}
+
+function sendClientConfirmationEmail_(payload) {
+  const recipient = String(payload.email || payload._replyto || '').trim();
+  if (!recipient || recipient.indexOf('@') === -1) return;
+
+  const lang = resolveLanguage_(payload);
+  const name = String(payload.name || payload.contactName || '').trim();
+  const copy = {
+    hu: {
+      subject: 'VIPACH – megkaptuk a stratégiai diagnózis kérdőívét',
+      greeting: name ? 'Kedves ' + name + '!' : 'Köszönjük a beküldést!',
+      lead: 'A stratégiai diagnózis kérdőíve sikeresen beérkezett a VIPACH rendszerébe.',
+      next: 'A beküldött információk alapján megkezdjük az audit és a stratégiai előkészítés feldolgozását.',
+      note: 'Ezt az automatikus visszaigazolást azért küldtük, hogy Ön is biztos lehessen benne: a beküldés továbbításra került.',
+      signoff: 'Üdvözlettel,\nVIPACH',
+    },
+    en: {
+      subject: 'VIPACH – we received your strategic diagnosis questionnaire',
+      greeting: name ? 'Dear ' + name + ',' : 'Thank you for your submission.',
+      lead: 'Your strategic diagnosis questionnaire has been successfully received by the VIPACH system.',
+      next: 'Based on the information submitted, we will begin processing the audit and strategic preparation.',
+      note: 'This automatic confirmation is sent so you can be certain that your submission was successfully forwarded.',
+      signoff: 'Kind regards,\nVIPACH',
+    },
+    de: {
+      subject: 'VIPACH – wir haben Ihren Fragebogen zur strategischen Diagnose erhalten',
+      greeting: name ? 'Guten Tag ' + name + ',' : 'Vielen Dank für Ihre Übermittlung.',
+      lead: 'Ihr Fragebogen zur strategischen Diagnose ist erfolgreich im VIPACH-System eingegangen.',
+      next: 'Auf Grundlage Ihrer Angaben beginnen wir mit der Verarbeitung des Audits und der strategischen Vorbereitung.',
+      note: 'Diese automatische Bestätigung erhalten Sie, damit Sie sicher sein können, dass Ihre Übermittlung erfolgreich weitergeleitet wurde.',
+      signoff: 'Freundliche Grüße\nVIPACH',
+    },
+  }[lang];
+
+  const body = [copy.greeting, '', copy.lead, '', copy.next, '', copy.note, '', copy.signoff].join('\n');
+  const htmlBody =
+    '<div style="font-family:Arial,sans-serif;color:#17283D;line-height:1.65;max-width:640px">' +
+    '<p>' + escapeHtml_(copy.greeting) + '</p>' +
+    '<p><strong>' + escapeHtml_(copy.lead) + '</strong></p>' +
+    '<p>' + escapeHtml_(copy.next) + '</p>' +
+    '<p>' + escapeHtml_(copy.note) + '</p>' +
+    '<p style="margin-top:28px">' + escapeHtml_(copy.signoff).replace(/\n/g, '<br>') + '</p>' +
+    '</div>';
+
+  MailApp.sendEmail({
+    to: recipient,
+    subject: copy.subject,
+    body: body,
+    htmlBody: htmlBody,
+    name: 'VIPACH for Business',
+    replyTo: CONFIG.RECIPIENT_EMAIL,
+  });
+}
+
+function resolveLanguage_(payload) {
+  const raw = String(payload.page_language || payload.preferredLanguage || 'hu').toLowerCase().split('-')[0];
+  return ['hu', 'en', 'de'].indexOf(raw) !== -1 ? raw : 'hu';
+}
+
+function successUrlForPayload_(payload) {
+  const requested = String(payload._next || '').trim();
+  if (requested && requested.indexOf('https://form.vipach.at/') === 0) return requested;
+  return 'https://form.vipach.at/' + resolveLanguage_(payload) + '/success/';
 }
 
 function redirectHtml_(url) {
