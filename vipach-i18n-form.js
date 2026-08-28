@@ -22,16 +22,92 @@
     hidden.value = lang;
 
     const next = document.getElementById('nextUrl') || form.querySelector('input[name="_next"]');
-    if (next) {
+    const successUrl = (() => {
       try {
         const url = new URL(`/${lang}/success/`, location.origin);
         url.searchParams.set('lang', lang);
-        next.value = url.toString();
-      } catch (_) {}
-    }
+        return url.toString();
+      } catch (_) {
+        return `/${lang}/success/?lang=${encodeURIComponent(lang)}`;
+      }
+    })();
+
+    if (next) next.value = successUrl;
 
     const preferred = document.getElementById('preferredLanguage');
     if (preferred && !preferred.value && ['hu','en','de'].includes(lang)) preferred.value = lang;
+
+    /*
+     * Mobile layout guard.
+     * .utility-status has a desktop flex-basis of 220px. When .utility-actions
+     * switches to flex-direction:column on phones, that basis becomes vertical
+     * space and creates the large empty area above the submit buttons.
+     */
+    if (!document.getElementById('vipach-mobile-submit-layout-fix')) {
+      const layoutStyle = document.createElement('style');
+      layoutStyle.id = 'vipach-mobile-submit-layout-fix';
+      layoutStyle.textContent = `
+        @media (max-width: 520px) {
+          .utility-panel {
+            margin-bottom: 14px !important;
+          }
+          .utility-actions {
+            gap: 10px !important;
+          }
+          .utility-actions .utility-status {
+            flex: 0 0 auto !important;
+            width: 100%;
+            min-height: 0 !important;
+            margin: 0;
+          }
+          .utility-panel + .button-group {
+            margin-top: 18px !important;
+          }
+        }
+      `;
+      document.head.appendChild(layoutStyle);
+    }
+
+    /*
+     * Apps Script response isolation.
+     * The Google Apps Script endpoint may return or redirect through a Google
+     * hosted page. On mobile Safari that response must never replace the form's
+     * top-level page. Submit into a hidden iframe, then move the top-level page
+     * to the first-party VIPACH success page after the response completes.
+     */
+    const frameName = 'vipachSubmissionTransport';
+    let transportFrame = document.querySelector(`iframe[name="${frameName}"]`);
+    if (!transportFrame) {
+      transportFrame = document.createElement('iframe');
+      transportFrame.name = frameName;
+      transportFrame.title = 'VIPACH submission transport';
+      transportFrame.hidden = true;
+      transportFrame.setAttribute('aria-hidden', 'true');
+      transportFrame.tabIndex = -1;
+      document.body.appendChild(transportFrame);
+    }
+    form.target = frameName;
+
+    let submissionArmed = false;
+    let submissionStartedAt = 0;
+    let submissionFallbackTimer = 0;
+    let submissionRedirected = false;
+
+    const redirectToSuccess = () => {
+      if (submissionRedirected) return;
+      submissionRedirected = true;
+      submissionArmed = false;
+      window.clearTimeout(submissionFallbackTimer);
+      try { localStorage.removeItem('vipach_entity_audit_draft_v35'); } catch (_) {}
+      window.location.replace(successUrl);
+    };
+
+    transportFrame.addEventListener('load', () => {
+      if (!submissionArmed || submissionRedirected) return;
+      // Ignore any initial about:blank load and only react to a real POST cycle.
+      if (Date.now() - submissionStartedAt < 350) return;
+      window.setTimeout(redirectToSuccess, 120);
+    });
 
     /*
      * Required-field navigation.
@@ -114,9 +190,27 @@
     form.addEventListener('input', clearValidHighlight);
     form.addEventListener('change', clearValidHighlight);
 
-    // A submit event means native constraint validation has passed.
-    form.addEventListener('submit', () => {
+    // A submit event means native constraint validation has passed. Arm the
+    // background transport before the browser performs its default POST action.
+    form.addEventListener('submit', event => {
       resetNavigationCycle();
+      submissionRedirected = false;
+      submissionArmed = true;
+      submissionStartedAt = Date.now();
+      window.clearTimeout(submissionFallbackTimer);
+
+      // If a later validation handler cancels this submit, disarm after event
+      // propagation so a stale transport load cannot trigger a false redirect.
+      window.setTimeout(() => {
+        if (event.defaultPrevented) {
+          submissionArmed = false;
+          return;
+        }
+
+        // Network fallback: keep the user on the first-party site even if a
+        // Google-hosted response never emits a reliable iframe load event.
+        submissionFallbackTimer = window.setTimeout(redirectToSuccess, 15000);
+      }, 0);
     }, true);
 
     if (!document.getElementById('vipach-required-navigation-style')) {
@@ -140,6 +234,9 @@
 
     document.documentElement.dataset.requiredFieldNavigation = 'true';
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
+    document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
+    document.documentElement.dataset.submissionTransport = 'iframe-first-party-success';
+    document.documentElement.dataset.submissionTransportVersion = '1';
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
