@@ -1,21 +1,17 @@
-name: Deploy static VIPACH form
+name: Production form QA
 
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -42,34 +38,14 @@ jobs:
             exit 1
           fi
           grep -q 'script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec' dist/index.html
-      - name: Sync verified static entrypoint to repository root
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Verify root entrypoint matches verified build
         run: |
-          cp dist/index.html index.html
-          if git diff --quiet -- index.html; then
-            echo "Root production entrypoint already matches verified build."
-            exit 0
+          if ! cmp -s dist/index.html index.html; then
+            echo "FAIL: root index.html differs from the verified static build."
+            echo "Run: node build/build-form.mjs && cp dist/index.html index.html"
+            exit 1
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Sync verified static production entrypoint"
-          git push
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    timeout-minutes: 5
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+# GitHub Pages deployment is intentionally NOT performed here.
+# This repository is configured for GitHub Pages branch deployment from main.
+# Keeping one deployment path avoids competing Pages deployments and transient outages.
