@@ -10,7 +10,7 @@ const pages = [
   { file: path.join(dist, 'de', 'index.html'), lang: 'de' }
 ];
 
-const designVersion = '20260828-c5';
+const designVersion = '20260828-c6';
 const headBlock = `
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=${designVersion}">
 <link rel="alternate icon" href="/favicon.svg?v=${designVersion}">
@@ -43,27 +43,9 @@ const headBlock = `
 <script src="/vipach-icons.js?v=${designVersion}" defer></script>`;
 
 const parentLinks = {
-  hu: {
-    href: 'https://business.vipach.at/',
-    lead: 'A',
-    name: 'business.vipach.at',
-    tail: 'része',
-    aria: 'Vissza a VIPACH for Business magyar oldalára'
-  },
-  en: {
-    href: 'https://business.vipach.at/en/',
-    lead: 'Part of',
-    name: 'business.vipach.at',
-    tail: '',
-    aria: 'Back to the VIPACH for Business English site'
-  },
-  de: {
-    href: 'https://business.vipach.at/de-at/',
-    lead: 'Teil von',
-    name: 'business.vipach.at',
-    tail: '',
-    aria: 'Zurück zur deutschen VIPACH for Business Seite'
-  }
+  hu: { href: 'https://business.vipach.at/', lead: 'A', name: 'business.vipach.at', tail: 'része', aria: 'Vissza a VIPACH for Business magyar oldalára' },
+  en: { href: 'https://business.vipach.at/en/', lead: 'Part of', name: 'business.vipach.at', tail: '', aria: 'Back to the VIPACH for Business English site' },
+  de: { href: 'https://business.vipach.at/de-at/', lead: 'Teil von', name: 'business.vipach.at', tail: '', aria: 'Zurück zur deutschen VIPACH for Business Seite' }
 };
 
 const whatsappCopy = {
@@ -86,18 +68,12 @@ for (const page of pages) {
   let html = fs.readFileSync(page.file, 'utf8');
   html = html.replace(/<meta name="theme-color" content="[^"]*"\s*\/>?/i, '');
   if (!html.includes('/vipach-c-level.css')) html = html.replace('</head>', `${headBlock}\n</head>`);
-  if (!html.includes('data-vipach-parent-business="true"')) {
-    html = html.replace(/(<body\b[^>]*>)/i, `$1\n${parentBar(page.lang)}`);
-  }
-  if (!html.includes('data-vipach-whatsapp="true"')) {
-    html = html.replace(/<\/body>/i, `${whatsappButton(page.lang)}\n</body>`);
-  }
+  if (!html.includes('data-vipach-parent-business="true"')) html = html.replace(/(<body\b[^>]*>)/i, `$1\n${parentBar(page.lang)}`);
+  if (!html.includes('data-vipach-whatsapp="true"')) html = html.replace(/<\/body>/i, `${whatsappButton(page.lang)}\n</body>`);
   fs.writeFileSync(page.file, html, 'utf8');
 }
 
-for (const asset of ['vipach-c-level.css', 'vipach-icons.js', 'favicon.svg', 'og-vipach.svg']) {
-  fs.copyFileSync(path.join(root, asset), path.join(dist, asset));
-}
+for (const asset of ['vipach-c-level.css', 'vipach-icons.js', 'favicon.svg', 'og-vipach.svg']) fs.copyFileSync(path.join(root, asset), path.join(dist, asset));
 
 for (const page of pages) {
   const html = fs.readFileSync(page.file, 'utf8');
