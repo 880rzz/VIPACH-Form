@@ -34,7 +34,21 @@ html = html
   )
   .replace('<body class="locked">', '<body class="unlocked">')
   .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
-  .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">');
+  .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">')
+  // Production is intentionally public. Keep leftover legacy authentication
+  // runtime harmless even when Safari/private browsing blocks Web Storage.
+  .replace(
+    "if (sessionStorage.getItem(AUTH_KEY) === 'true') {",
+    "let sessionUnlocked = false;\n    try { sessionUnlocked = sessionStorage.getItem(AUTH_KEY) === 'true'; } catch (_) {}\n    if (sessionUnlocked) {"
+  )
+  .replace(
+    "sessionStorage.setItem(AUTH_KEY, 'true');",
+    "try { sessionStorage.setItem(AUTH_KEY, 'true'); } catch (_) {}"
+  )
+  .replaceAll(
+    'localStorage.removeItem(AUTOSAVE_KEY);',
+    "try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}"
+  );
 
 // The repository root is what branch-based GitHub Pages serves. Generated
 // production assets therefore have dedicated source inputs so the build can
@@ -103,6 +117,8 @@ const assertions = [
   [built.includes(`action="${endpoint}"`), 'Apps Script endpoint must remain unchanged'],
   [built.includes('<body class="unlocked">'), 'production form must render directly'],
   [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
+  [!built.includes("if (sessionStorage.getItem(AUTH_KEY) === 'true')"), 'production startup must tolerate blocked sessionStorage'],
+  [built.includes('let sessionUnlocked = false;'), 'production startup storage guard must be present'],
   [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded'],
   [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n-fields.js'), 'keyed core must load before field-ID translations'],
   [built.indexOf('vipach-i18n-fields.js') < built.indexOf('vipach-i18n.js'), 'field-ID translations must load before legacy sentence translator'],
