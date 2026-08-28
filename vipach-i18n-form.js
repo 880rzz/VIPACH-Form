@@ -178,6 +178,13 @@
     };
 
     const isTrustedAppsScriptOrigin = origin => {
+      /*
+       * Apps Script HtmlService runs in a sandboxed iframe. Safari/WebKit may
+       * expose that sender as the opaque origin "null" instead of a Google host.
+       * We allow that sandbox case only after the message type and the one-time
+       * cryptographically random submissionId have both matched below.
+       */
+      if (origin === 'null') return true;
       if (!origin) return false;
       try {
         const url = new URL(origin);
@@ -195,12 +202,12 @@
 
     window.addEventListener('message', event => {
       if (!submissionArmed || submissionSettled) return;
-      if (!isTrustedAppsScriptOrigin(event.origin)) return;
 
       const data = event.data;
       if (!data || typeof data !== 'object') return;
       if (data.type !== 'VIPACH_FORM_RESULT') return;
       if (!activeSubmissionId || String(data.submissionId || '') !== activeSubmissionId) return;
+      if (!isTrustedAppsScriptOrigin(event.origin)) return;
 
       if (data.status === 'success') {
         redirectToVerifiedSuccess(data.successUrl || '');
@@ -288,7 +295,7 @@
     /*
      * A submit event means native constraint validation has passed. We generate
      * an unguessable ID before the default POST occurs, then wait for the backend
-     * to echo that exact ID in its signed-by-context postMessage response.
+     * to echo that exact ID in its postMessage response.
      */
     form.addEventListener('submit', event => {
       resetNavigationCycle();
@@ -349,7 +356,7 @@
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
     document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
     document.documentElement.dataset.submissionTransport = 'iframe-verified-postmessage';
-    document.documentElement.dataset.submissionTransportVersion = '2';
+    document.documentElement.dataset.submissionTransportVersion = '3';
   };
 
   if (document.readyState === 'loading') {
