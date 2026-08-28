@@ -373,8 +373,11 @@
     if (!SUPPORTED.includes(next)) return;
     try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
     const url = new URL(window.location.href);
-    if (next === 'hu') url.searchParams.delete('lang');
-    else url.searchParams.set('lang', next);
+    const segments = url.pathname.split('/').filter(Boolean);
+    if (SUPPORTED.includes(segments[segments.length - 1])) segments.pop();
+    segments.push(next);
+    url.pathname = '/' + segments.join('/') + '/';
+    url.searchParams.delete('lang');
     window.location.assign(url.toString());
   };
 

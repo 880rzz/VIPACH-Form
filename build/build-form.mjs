@@ -107,6 +107,29 @@ for (const file of scripts) {
   const guardedAttrLoop = "root.querySelectorAll?.('[aria-label], [title], [placeholder]').forEach((el) => {\n      if (el.closest('[data-i18n-key]')) return;";
   if (!legacy.includes(attrLoop)) throw new Error('Legacy i18n attribute loop signature changed');
   legacy = legacy.replace(attrLoop, guardedAttrLoop);
+
+  const oldSwitchLanguage = `  const switchLanguage = (next) => {
+    if (!SUPPORTED.includes(next)) return;
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
+    const url = new URL(window.location.href);
+    if (next === 'hu') url.searchParams.delete('lang');
+    else url.searchParams.set('lang', next);
+    window.location.assign(url.toString());
+  };`;
+  const routedSwitchLanguage = `  const switchLanguage = (next) => {
+    if (!SUPPORTED.includes(next)) return;
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
+    const url = new URL(window.location.href);
+    const segments = url.pathname.split('/').filter(Boolean);
+    if (SUPPORTED.includes(segments[segments.length - 1])) segments.pop();
+    segments.push(next);
+    url.pathname = '/' + segments.join('/') + '/';
+    url.searchParams.delete('lang');
+    window.location.assign(url.toString());
+  };`;
+  if (!legacy.includes(oldSwitchLanguage)) throw new Error('Legacy language switcher signature changed');
+  legacy = legacy.replace(oldSwitchLanguage, routedSwitchLanguage);
+
   fs.writeFileSync(target, legacy, 'utf8');
 }
 
@@ -138,6 +161,7 @@ const assertions = [
   [builtFields.includes('VIPACH_I18N_FIELDS') && builtFields.includes('VIPACH_I18N_FIELDS_TAIL') && builtFields.includes('VIPACH_I18N_COMPLETION'), 'field-ID and completion migration modules are bundled into one production asset'],
   [builtLegacy.includes("parent.closest('[data-i18n-key]')"), 'legacy text translator must skip keyed-owned content'],
   [builtLegacy.includes("el.closest('[data-i18n-key]')"), 'legacy attribute translator must skip keyed-owned content'],
+  [builtLegacy.includes("segments.push(next);") && builtLegacy.includes("url.searchParams.delete('lang');"), 'language switcher must route to dedicated HU/EN/DE paths'],
   [Object.entries(languagePages).every(([lang, page]) => page.includes(`<html lang="${lang}"`) && page.includes(`data-vipach-language="${lang}"`)), 'HU/EN/DE have dedicated forced-language entry points'],
   [Object.values(languagePages).every((page) => page.includes(`action="${endpoint}"`)), 'all language pages use the same Apps Script endpoint'],
   [builtHu.includes('../vipach-i18n-keyed.js') && builtEn.includes('../vipach-i18n-keyed.js') && builtDe.includes('../vipach-i18n-keyed.js'), 'language pages share root runtime assets']
