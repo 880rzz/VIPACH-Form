@@ -72,6 +72,22 @@
 
   applyEditorialOverrides();
 
+  const consentDisclosure = {
+    en: 'I understand that, when preparing the audit and strategic analysis, the data and information I provide may, where necessary, be included in whole or in part in an LLM-based or Deep Research research and analysis process. This does not happen automatically in every case and is used solely for the purpose of performing the engagement; such tools do not act as independent decision-makers.',
+    de: 'Ich nehme zur Kenntnis, dass die von mir bereitgestellten Daten und Informationen bei der Erstellung des Audits und der strategischen Analyse erforderlichenfalls ganz oder teilweise in einen LLM-basierten oder Deep-Research-Recherche- und Analyseprozess einbezogen werden können. Dies erfolgt nicht automatisch in jedem Fall und dient ausschließlich der Auftragserfüllung; solche Werkzeuge handeln nicht als eigenständige Entscheidungsträger.'
+  };
+
+  const applyConsentDisclosure = () => {
+    const label = document.querySelector('label[for="consent_2"]');
+    if (!label || !consentDisclosure[lang]) return;
+    label.replaceChildren(document.createTextNode(consentDisclosure[lang] + ' '));
+    const required = document.createElement('span');
+    required.className = 'required';
+    required.textContent = '*';
+    label.appendChild(required);
+    label.dataset.llmDeepResearchConsent = 'true';
+  };
+
   const legacyExact = new Map([
     ['A böngésző helyi tárhelye nem elérhető, ezért az automatikus mentés nem aktív. Kapcsolja ki a privát módot vagy engedélyezze az oldaladatokat.', 'runtime.autosave.unavailable'],
     ['Automatikus mentés aktív ebben a böngészőben. A kitöltés újraindítás után is visszatölthető.', 'runtime.autosave.active'],
@@ -171,6 +187,7 @@
   const start = () => {
     applyEditorialOverrides();
     run(document.body);
+    applyConsentDisclosure();
     if (lang === 'de') document.documentElement.lang = 'de-AT';
     const observer = new MutationObserver(mutations => {
       mutations.forEach(m => {
@@ -181,6 +198,7 @@
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
     document.documentElement.dataset.i18nEditorialPolish = 'true';
     document.documentElement.dataset.i18nEditorialPolishVersion = '1';
+    document.documentElement.dataset.llmDeepResearchConsent = 'true';
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
