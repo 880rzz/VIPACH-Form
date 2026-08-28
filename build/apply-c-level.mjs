@@ -10,7 +10,7 @@ const pages = [
   { file: path.join(dist, 'de', 'index.html'), lang: 'de' }
 ];
 
-const designVersion = '20260828-c7';
+const designVersion = '20260828-c8';
 const headBlock = `
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=${designVersion}">
 <link rel="alternate icon" href="/favicon.svg?v=${designVersion}">
@@ -64,12 +64,20 @@ const whatsappButton = (lang) => {
   return `<a class="vipach-whatsapp" data-vipach-whatsapp="true" href="https://wa.me/4367761655592" target="_blank" rel="noopener noreferrer" aria-label="${copy.aria}"><span class="vipach-whatsapp__icon" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><path d="M16.02 3.2c-6.93 0-12.56 5.54-12.56 12.37 0 2.18.58 4.31 1.68 6.18L3.36 28.2l6.67-1.72a12.72 12.72 0 0 0 5.99 1.5h.01c6.92 0 12.56-5.55 12.56-12.38 0-3.3-1.31-6.41-3.69-8.75A12.56 12.56 0 0 0 16.02 3.2Zm0 22.69c-1.88 0-3.72-.5-5.33-1.45l-.38-.23-3.96 1.02 1.06-3.8-.25-.39a10.15 10.15 0 0 1-1.59-5.47c0-5.69 4.69-10.31 10.46-10.31 2.79 0 5.41 1.07 7.38 3.01a10.2 10.2 0 0 1 3.07 7.3c0 5.69-4.69 10.32-10.46 10.32Zm5.74-7.72c-.31-.16-1.86-.9-2.15-1-.29-.1-.5-.16-.71.16-.21.31-.81 1-.99 1.21-.18.21-.37.23-.68.08-.31-.16-1.33-.48-2.53-1.53-.94-.82-1.57-1.83-1.75-2.14-.18-.31-.02-.48.14-.63.14-.14.31-.36.47-.55.16-.18.21-.31.31-.52.1-.21.05-.39-.03-.55-.08-.16-.71-1.69-.97-2.31-.26-.61-.52-.52-.71-.53h-.61c-.21 0-.55.08-.84.39-.29.31-1.1 1.06-1.1 2.58s1.13 2.99 1.28 3.2c.16.21 2.21 3.33 5.36 4.67.75.32 1.33.51 1.79.65.75.23 1.43.2 1.97.12.6-.09 1.86-.75 2.12-1.47.26-.73.26-1.35.18-1.48-.08-.13-.29-.21-.6-.36Z"/></svg></span><span class="vipach-whatsapp__text">${copy.text}</span></a>`;
 };
 
+const localizeFooterBusinessLink = (html, lang) => html.replace(/<footer\b[\s\S]*?<\/footer>/i, (footer) => {
+  const target = parentLinks[lang].href;
+  return footer
+    .replace(/href=["']https:\/\/form\.vipach\.at\/?["']/gi, `href="${target}"`)
+    .replace(/>\s*form\.vipach\.at\s*</gi, '>business.vipach.at<');
+});
+
 for (const page of pages) {
   let html = fs.readFileSync(page.file, 'utf8');
   html = html.replace(/<meta name="theme-color" content="[^"]*"\s*\/>?/i, '');
   if (!html.includes('/vipach-c-level.css')) html = html.replace('</head>', `${headBlock}\n</head>`);
   if (!html.includes('data-vipach-parent-business="true"')) html = html.replace(/(<body\b[^>]*>)/i, `$1\n${parentBar(page.lang)}`);
   if (!html.includes('data-vipach-whatsapp="true"')) html = html.replace(/<\/body>/i, `${whatsappButton(page.lang)}\n</body>`);
+  html = localizeFooterBusinessLink(html, page.lang);
   fs.writeFileSync(page.file, html, 'utf8');
 }
 
@@ -86,6 +94,9 @@ for (const page of pages) {
   if (!html.includes('data-vipach-whatsapp="true"')) throw new Error(`${page.file}: missing WhatsApp contact button`);
   if (!html.includes('https://wa.me/4367761655592')) throw new Error(`${page.file}: wrong WhatsApp destination`);
   if (!html.includes(whatsappCopy[page.lang].text)) throw new Error(`${page.file}: missing localized WhatsApp copy`);
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/i)?.[0] || '';
+  if (!footer.includes('business.vipach.at')) throw new Error(`${page.file}: footer missing business.vipach.at`);
+  if (footer.includes('form.vipach.at')) throw new Error(`${page.file}: footer still contains form.vipach.at`);
 }
 
-console.log('Applied VIPACH monochrome C-level design, localized Business parent header, WhatsApp contact button, vector icons, favicon and OG metadata.');
+console.log('Applied VIPACH C-level design, localized Business header/footer links, WhatsApp contact button, vector icons, favicon and OG metadata.');
