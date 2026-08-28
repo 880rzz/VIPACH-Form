@@ -93,20 +93,63 @@
     const copy = {
       hu: {
         sending: 'KÜLDÉS FOLYAMATBAN...',
+        processing: 'A beküldés feldolgozása akár 1–2 percig is eltarthat. Kérjük, ne zárja be és ne frissítse az oldalt.',
         error: 'A beküldés technikai hibába ütközött. Az űrlap helyi mentése megmaradt; kérjük, próbálja újra.',
         button: 'AUDIT ELINDÍTÁSA'
       },
       en: {
         sending: 'SUBMITTING...',
+        processing: 'Processing your submission may take up to 1–2 minutes. Please do not close or refresh this page.',
         error: 'A technical error occurred while submitting the form. Your local draft is still saved; please try again.',
         button: 'START AUDIT'
       },
       de: {
         sending: 'ÜBERMITTLUNG LÄUFT...',
+        processing: 'Die Verarbeitung Ihrer Übermittlung kann bis zu 1–2 Minuten dauern. Bitte schließen oder aktualisieren Sie diese Seite nicht.',
         error: 'Beim Absenden ist ein technischer Fehler aufgetreten. Ihre lokale Zwischenspeicherung bleibt erhalten; bitte versuchen Sie es erneut.',
         button: 'AUDIT STARTEN'
       }
     }[lang];
+
+    let submissionNotice = document.getElementById('vipachSubmissionNotice');
+    if (!submissionNotice) {
+      submissionNotice = document.createElement('div');
+      submissionNotice.id = 'vipachSubmissionNotice';
+      submissionNotice.setAttribute('role', 'status');
+      submissionNotice.setAttribute('aria-live', 'polite');
+      submissionNotice.hidden = true;
+      submissionNotice.className = 'vipach-submission-notice';
+      if (submitButton?.parentElement) submitButton.parentElement.insertAdjacentElement('beforebegin', submissionNotice);
+      else form.appendChild(submissionNotice);
+    }
+
+    if (!document.getElementById('vipach-submission-notice-style')) {
+      const noticeStyle = document.createElement('style');
+      noticeStyle.id = 'vipach-submission-notice-style';
+      noticeStyle.textContent = `
+        .vipach-submission-notice {
+          margin: 18px 0 14px;
+          padding: 14px 16px;
+          border: 1px solid rgba(176,138,60,.34);
+          border-radius: 12px;
+          background: rgba(176,138,60,.09);
+          color: var(--ink, #17283D);
+          font-size: .92rem;
+          line-height: 1.55;
+        }
+        .vipach-submission-notice[hidden] { display: none !important; }
+      `;
+      document.head.appendChild(noticeStyle);
+    }
+
+    const showProcessingNotice = () => {
+      submissionNotice.textContent = copy.processing;
+      submissionNotice.hidden = false;
+    };
+    const hideProcessingNotice = () => {
+      submissionNotice.hidden = true;
+      submissionNotice.textContent = '';
+    };
 
     const clearAlert = () => {
       if (!formAlert) return;
@@ -115,6 +158,7 @@
     };
 
     const showError = message => {
+      hideProcessingNotice();
       if (formAlert) {
         formAlert.textContent = message;
         formAlert.classList.add('show');
@@ -164,7 +208,6 @@
       return null;
     };
 
-    /* Prefer an explicit backend result when Apps Script can deliver it. */
     window.addEventListener('message', event => {
       if (!submissionArmed || submissionSettled) return;
       const data = normalizeMessageData(event.data);
@@ -178,12 +221,6 @@
       }
     });
 
-    /*
-     * Apps Script executes successfully but some Safari/Google sandbox chains do
-     * not propagate postMessage back to the parent. A completed response load is
-     * therefore used as a transport-level fallback. Explicit backend errors, when
-     * available, still win because the redirect is delayed briefly after load.
-     */
     transportFrame.addEventListener('load', () => {
       if (!submissionArmed || submissionSettled || !submittedAt) return;
       if (Date.now() - submittedAt < 250) return;
@@ -197,9 +234,7 @@
             return;
           }
         }
-      } catch (_) {
-        // Cross-origin Google response is expected here.
-      }
+      } catch (_) {}
 
       window.clearTimeout(responseFallbackTimer);
       responseFallbackTimer = window.setTimeout(() => {
@@ -256,6 +291,7 @@
     form.addEventListener('submit', event => {
       resetNavigationCycle();
       clearAlert();
+      hideProcessingNotice();
 
       activeSubmissionId = createSubmissionId();
       submissionIdField.value = activeSubmissionId;
@@ -275,6 +311,7 @@
         submitButton.disabled = true;
         submitButton.textContent = copy.sending;
       }
+      showProcessingNotice();
 
       window.setTimeout(() => {
         if (!event.defaultPrevented) return;
@@ -282,6 +319,7 @@
         submissionSettled = false;
         submittedAt = 0;
         activeSubmissionId = '';
+        hideProcessingNotice();
         if (submitButton) {
           submitButton.disabled = false;
           submitButton.textContent = submitButton.dataset.originalText || copy.button;
@@ -307,8 +345,8 @@
     document.documentElement.dataset.requiredFieldNavigation = 'true';
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
     document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
-    document.documentElement.dataset.submissionTransport = 'iframe-response-load-fallback-v6';
-    document.documentElement.dataset.submissionTransportVersion = '6';
+    document.documentElement.dataset.submissionTransport = 'iframe-response-load-fallback-v7';
+    document.documentElement.dataset.submissionTransportVersion = '7';
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
