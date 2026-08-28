@@ -23,6 +23,48 @@
     if (el.querySelector(':scope > .vipach-icon')) return;
     el.prepend(make(name));
   });
+
+  const installHeaderContract = () => {
+    if (!document.getElementById('vipach-header-contract-style')) {
+      const style = document.createElement('style');
+      style.id = 'vipach-header-contract-style';
+      style.textContent = `
+        :root{--vipach-header-height:48px;--vipach-header-bg:#222222;--vipach-header-snow:#fffafa}
+        .vipach-parent-bar{position:sticky!important;top:0!important;z-index:10000!important;width:100%!important;height:var(--vipach-header-height)!important;min-height:var(--vipach-header-height)!important;background:var(--vipach-header-bg)!important;border:0!important;border-bottom:1px solid var(--vipach-header-snow)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--vipach-header-snow)!important}
+        .vipach-parent-bar__inner{position:relative!important;width:min(1120px,calc(100% - 48px))!important;height:var(--vipach-header-height)!important;min-height:var(--vipach-header-height)!important;margin:0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;color:var(--vipach-header-snow)!important;font-size:13px!important;line-height:1!important;overflow:visible!important}
+        .vipach-parent-bar__label,.vipach-parent-bar a,.vipach-parent-bar span{color:var(--vipach-header-snow)!important}
+        .vipach-parent-bar a{font-weight:600!important;text-decoration:none!important}.vipach-parent-bar a:hover{opacity:.72!important}.vipach-parent-bar a:focus-visible{outline:1px solid var(--vipach-header-snow)!important;outline-offset:4px!important}
+        .vipach-language-switcher{position:fixed!important;top:0!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:10020!important;width:auto!important;height:var(--vipach-header-height)!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;pointer-events:none!important}
+        .vipach-language-switcher__inner{pointer-events:auto!important;display:inline-flex!important;align-items:center!important;gap:2px!important;padding:3px!important;border:1px solid var(--vipach-header-snow)!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+        .vipach-language-switcher button{min-width:38px!important;min-height:28px!important;padding:6px 9px!important;margin:0!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--vipach-header-snow)!important;font-size:11px!important;font-weight:600!important;line-height:1!important;letter-spacing:.04em!important;box-shadow:none!important}
+        .vipach-language-switcher button[aria-current="true"]{background:rgba(255,250,250,.16)!important;color:var(--vipach-header-snow)!important;box-shadow:inset 0 0 0 1px var(--vipach-header-snow)!important}
+        .vipach-language-switcher button:focus-visible{outline:1px solid var(--vipach-header-snow)!important;outline-offset:2px!important}
+        @media(max-width:820px){.vipach-parent-bar__inner{width:calc(100% - 32px)!important}}
+        @media(max-width:620px){.vipach-parent-bar__inner{width:calc(100% - 24px)!important;font-size:11px!important}.vipach-parent-bar__label{display:none!important}.vipach-parent-bar a{max-width:118px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}.vipach-language-switcher button{min-width:34px!important;padding:6px 7px!important;font-size:10px!important}}
+      `;
+      document.head.appendChild(style);
+    }
+
+    const bar = document.querySelector('[data-vipach-parent-business="true"]');
+    if (bar && bar.dataset.headerContract !== '1') {
+      const inner = bar.querySelector('.vipach-parent-bar__inner');
+      const link = inner?.querySelector('a');
+      if (inner && link) {
+        const href = link.getAttribute('href') || 'https://business.vipach.at/';
+        const aria = link.getAttribute('aria-label') || 'VIPACH for Business';
+        inner.innerHTML = `<span class="vipach-parent-bar__label">Powered by:</span><a href="${href}" aria-label="${aria}">business.vipach.at</a>`;
+        bar.dataset.headerContract = '1';
+      }
+    }
+
+    return Boolean(document.getElementById('vipachLanguageSwitcher'));
+  };
+
+  const ensureHeaderContract = (attempt = 0) => {
+    const ready = installHeaderContract();
+    if (!ready && attempt < 20) window.setTimeout(() => ensureHeaderContract(attempt + 1), 50);
+  };
+
   const init = () => {
     prepend('.value-tile:nth-child(1)','research');
     prepend('.value-tile:nth-child(2)','shield');
@@ -42,6 +84,7 @@
       const icon = make('send'); icon.style.color='currentColor'; icon.style.width='19px'; icon.style.height='19px'; icon.style.marginRight='8px';
       submit.prepend(icon);
     }
+    ensureHeaderContract();
     document.documentElement.dataset.vipachVectorIcons = '1';
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
