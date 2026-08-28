@@ -2,13 +2,12 @@ name: Production form QA
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -17,6 +16,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -27,8 +28,15 @@ jobs:
         run: node qa/i18n-contract-check.mjs
       - name: Run residual translation coverage QA
         run: node qa/i18n-coverage-check.mjs
-      - name: Verify production entrypoint is static
+      - name: Verify JavaScript syntax
         run: |
+          set -euo pipefail
+          for file in dist/vipach-i18n*.js; do
+            node --check "$file"
+          done
+      - name: Verify production entrypoint and backend contract
+        run: |
+          set -euo pipefail
           if grep -q "document.write(" dist/index.html; then
             echo "FAIL: dist/index.html contains document.write"
             exit 1
@@ -38,14 +46,60 @@ jobs:
             exit 1
           fi
           grep -q 'script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec' dist/index.html
-      - name: Verify root entrypoint matches verified build
+          grep -q "parent.closest('\[data-i18n-key\]')" dist/vipach-i18n.js
+          grep -q 'VIPACH_I18N_FIELDS_TAIL' dist/vipach-i18n-fields.js
+          grep -q 'VIPACH_I18N_COMPLETION' dist/vipach-i18n-fields.js
+      - name: Sync verified production artifact to branch root
+        if: github.event_name == 'push'
         run: |
-          if ! cmp -s dist/index.html index.html; then
-            echo "FAIL: root index.html differs from the verified static build."
-            echo "Run: node build/build-form.mjs && cp dist/index.html index.html"
-            exit 1
+          set -euo pipefail
+          production_files=(
+            index.html
+            vipach-i18n-keyed.js
+            vipach-i18n-fields.js
+            vipach-i18n-extra.js
+            vipach-i18n-legal.js
+            vipach-i18n.js
+            vipach-i18n-form.js
+            vipach-i18n-dynamic.js
+            CNAME
+            robots.txt
+          )
+          for file in "${production_files[@]}"; do
+            cp "dist/$file" "$file"
+          done
+          if git diff --quiet -- "${production_files[@]}"; then
+            echo "Production root already matches verified dist artifact."
+            exit 0
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${production_files[@]}"
+          git commit -m "Sync verified production runtime artifact"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Verify branch-root production parity
+        run: |
+          set -euo pipefail
+          production_files=(
+            index.html
+            vipach-i18n-keyed.js
+            vipach-i18n-fields.js
+            vipach-i18n-extra.js
+            vipach-i18n-legal.js
+            vipach-i18n.js
+            vipach-i18n-form.js
+            vipach-i18n-dynamic.js
+            CNAME
+            robots.txt
+          )
+          for file in "${production_files[@]}"; do
+            if ! cmp -s "dist/$file" "$file"; then
+              echo "FAIL: branch root $file differs from verified dist/$file"
+              exit 1
+            fi
+          done
 
 # GitHub Pages deployment is intentionally NOT performed here.
-# This repository is configured for GitHub Pages branch deployment from main.
-# Keeping one deployment path avoids competing Pages deployments and transient outages.
+# The repository uses one branch-based Pages deployment path from main.
+# The workflow only validates and, on branch pushes, materialises the exact
+# verified production artifact that GitHub Pages will serve.
