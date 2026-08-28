@@ -68,6 +68,23 @@ jobs:
           grep -q "en: {" google-apps-script-Code.gs
           grep -q "de: {" google-apps-script-Code.gs
           grep -q "form.vipach.at/' + resolveLanguage_(payload) + '/success/'" google-apps-script-Code.gs
+      - name: Verify ChatGPT deep audit master prompt contract
+        run: |
+          set -euo pipefail
+          cp google-apps-script-Code.gs /tmp/google-apps-script-Code.js
+          node --check /tmp/google-apps-script-Code.js
+          grep -q "buildDeepAuditPrompt_(payload)" google-apps-script-Code.gs
+          grep -q "ChatGPT Deep Audit Master Prompt" google-apps-script-Code.gs
+          grep -q "48 ÓRÁS KUTATÁSI PROTOKOLL" google-apps-script-Code.gs
+          grep -q "MÉLY TÁMADHATÓSÁGI / RED-TEAM AUDIT" google-apps-script-Code.gs
+          grep -q "KONKURENCIA- ÉS BENCHMARK ELEMZÉS" google-apps-script-Code.gs
+          grep -q "6 / 12 / 18 HÓNAPOS STRATÉGIAI ROADMAP" google-apps-script-Code.gs
+          grep -q "Wayback Machine" google-apps-script-Code.gs
+          grep -q "LinkedIn" google-apps-script-Code.gs
+          grep -q "KÖTELEZŐ VÉGSŐ HTML JELENTÉS" google-apps-script-Code.gs
+          grep -q "potential acquirer / investor due diligence" google-apps-script-Code.gs
+          grep -q "Ne használj fizetőfal megkerülést" google-apps-script-Code.gs
+          grep -q "social engineeringet, jelszópróbát, exploitot" google-apps-script-Code.gs
       - name: Sync verified production artifact to branch root
         if: github.event_name == 'push'
         run: |
