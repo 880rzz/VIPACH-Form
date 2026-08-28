@@ -7,21 +7,34 @@ https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0H
 
 CONFIG ellenőrzés a google-apps-script-Code.gs fájlban:
 - RECIPIENT_EMAIL: office@vipach.at
-- DEFAULT_SUCCESS_URL: https://form.vipach.at/?sent=1
+- DEFAULT_SUCCESS_URL: https://form.vipach.at/hu/success/
 - STRICT_SOURCE_CHECK: true
 - ALLOWED_SOURCE_PREFIXES: https://form.vipach.at, http://form.vipach.at
 
-Telepítés:
+Nyelvi működés:
+- HU kérdőív → https://form.vipach.at/hu/success/ → magyar visszaigazoló email
+- EN kérdőív → https://form.vipach.at/en/success/ → angol visszaigazoló email
+- DE kérdőív → https://form.vipach.at/de/success/ → német visszaigazoló email
+- A frontend minden beküldéshez elküldi a page_language mezőt.
+- Az Apps Script a page_language alapján választja ki a visszaigazoló email nyelvét.
+- Ha a page_language hiányzik vagy hibás, a preferredLanguage, végső fallbackként a magyar nyelv használatos.
+
+FONTOS: a google-apps-script-Code.gs repóbeli módosítása önmagában nem frissíti a már telepített Google Apps Script Web Appot. A visszaigazoló email funkció élesítéséhez a Google Apps Script projektben is frissíteni kell a Code.gs tartalmát, majd új Web App deployment-verziót kell készíteni ugyanahhoz a deploymenthez. Ha a deployment URL változatlan marad, a frontendhez nem kell hozzányúlni.
+
+Telepítés / frissítés:
 1. Nyisd meg: https://script.google.com
-2. Új projekt.
-3. Illeszd be a google-apps-script-Code.gs teljes tartalmát.
-4. Futtasd egyszer a testSetup() függvényt és engedélyezd a jogosultságokat.
-5. Ellenőrizd, hogy létrejött-e a Google Sheet és megérkezett-e a teszt e-mail.
-6. Deploy / New deployment / Web app.
-7. Execute as: Me.
-8. Who has access: Anyone.
-9. Ha új Web App URL keletkezik, cseréld az index.html form action URL-jében.
-10. Éles teszt: https://form.vipach.at alatt rövid beküldés.
+2. Nyisd meg a VIPACH formhoz tartozó Apps Script projektet.
+3. A Code.gs tartalmát cseréld a repo google-apps-script-Code.gs teljes tartalmára.
+4. Mentés.
+5. Első telepítésnél futtasd egyszer a testSetup() függvényt és engedélyezd a jogosultságokat. Meglévő éles rendszerben a testSetup() futtatása nem szükséges.
+6. Deploy / Manage deployments.
+7. Az aktuális Web App deploymentnél Edit / New version.
+8. Execute as: Me.
+9. Who has access: Anyone.
+10. Deploy.
+11. Ellenőrizd, hogy a Web App URL továbbra is:
+https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec
+12. Éles tesztnél valós, saját e-mail-címmel ellenőrizd külön a HU / EN / DE visszaigazolást és a megfelelő success oldalt.
 
 GDPR / AVV megjegyzés:
 Az adatvédelmi tájékoztató az űrlapban bővítve lett: Google Apps Script, Google Sheets, Gmail / Google Workspace, helyi böngészős mentés, AI-segédeszközök, megőrzési idő, érintetti jogok, panaszjog. A Workspace oldalon külön ellenőrizni kell, hogy a Google DPA / AVV elfogadása és az admin jogosultságok rendben vannak-e.
