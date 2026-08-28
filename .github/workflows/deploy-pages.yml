@@ -24,6 +24,8 @@ jobs:
           node-version: '22'
       - name: Build static production form
         run: node build/build-form.mjs
+      - name: Apply C-level visual system
+        run: node build/apply-c-level.mjs
       - name: Run multilingual contract QA
         run: node qa/i18n-contract-check.mjs
       - name: Run residual translation coverage QA
@@ -34,6 +36,7 @@ jobs:
           for file in dist/vipach-i18n*.js; do
             node --check "$file"
           done
+          node --check dist/vipach-icons.js
       - name: Verify language entrypoints and shared backend contract
         run: |
           set -euo pipefail
@@ -46,6 +49,10 @@ jobs:
             grep -q "$endpoint" "$page"
             grep -q '<body class="unlocked">' "$page"
             grep -q '<main id="protectedContent">' "$page"
+            grep -q '/vipach-c-level.css' "$page"
+            grep -q '/vipach-icons.js' "$page"
+            grep -q '/favicon.svg' "$page"
+            grep -q 'og-vipach.svg' "$page"
           done
           grep -q 'data-vipach-language="hu"' dist/hu/index.html
           grep -q 'data-vipach-language="en"' dist/en/index.html
@@ -53,6 +60,10 @@ jobs:
           grep -q "parent.closest('\\[data-i18n-key\\]')" dist/vipach-i18n.js
           grep -q 'VIPACH_I18N_FIELDS_TAIL' dist/vipach-i18n-fields.js
           grep -q 'VIPACH_I18N_COMPLETION' dist/vipach-i18n-fields.js
+          test -f dist/vipach-c-level.css
+          test -f dist/vipach-icons.js
+          test -f dist/favicon.svg
+          test -f dist/og-vipach.svg
       - name: Verify localized success and email confirmation contract
         run: |
           set -euo pipefail
@@ -98,6 +109,10 @@ jobs:
             vipach-i18n.js
             vipach-i18n-form.js
             vipach-i18n-dynamic.js
+            vipach-c-level.css
+            vipach-icons.js
+            favicon.svg
+            og-vipach.svg
             CNAME
             robots.txt
           )
@@ -130,6 +145,10 @@ jobs:
             vipach-i18n.js
             vipach-i18n-form.js
             vipach-i18n-dynamic.js
+            vipach-c-level.css
+            vipach-icons.js
+            favicon.svg
+            og-vipach.svg
             CNAME
             robots.txt
           )
