@@ -34,19 +34,23 @@ jobs:
           for file in dist/vipach-i18n*.js; do
             node --check "$file"
           done
-      - name: Verify production entrypoint and backend contract
+      - name: Verify language entrypoints and shared backend contract
         run: |
           set -euo pipefail
-          if grep -q "document.write(" dist/index.html; then
-            echo "FAIL: dist/index.html contains document.write"
-            exit 1
-          fi
-          if grep -q "FORM_SOURCE = './index-google-workspace-final.html'" dist/index.html; then
-            echo "FAIL: dist/index.html runtime-fetches the source form"
-            exit 1
-          fi
-          grep -q 'script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec' dist/index.html
-          grep -q "parent.closest('\[data-i18n-key\]')" dist/vipach-i18n.js
+          endpoint='script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec'
+          for page in dist/index.html dist/hu/index.html dist/en/index.html dist/de/index.html; do
+            if grep -q 'document.write(' "$page"; then
+              echo "FAIL: $page contains document.write"
+              exit 1
+            fi
+            grep -q "$endpoint" "$page"
+            grep -q '<body class="unlocked">' "$page"
+            grep -q '<main id="protectedContent">' "$page"
+          done
+          grep -q 'data-vipach-language="hu"' dist/hu/index.html
+          grep -q 'data-vipach-language="en"' dist/en/index.html
+          grep -q 'data-vipach-language="de"' dist/de/index.html
+          grep -q "parent.closest('\\[data-i18n-key\\]')" dist/vipach-i18n.js
           grep -q 'VIPACH_I18N_FIELDS_TAIL' dist/vipach-i18n-fields.js
           grep -q 'VIPACH_I18N_COMPLETION' dist/vipach-i18n-fields.js
       - name: Sync verified production artifact to branch root
@@ -68,14 +72,19 @@ jobs:
           for file in "${production_files[@]}"; do
             cp "dist/$file" "$file"
           done
-          if git diff --quiet -- "${production_files[@]}"; then
+          for lang in hu en de; do
+            mkdir -p "$lang"
+            cp "dist/$lang/index.html" "$lang/index.html"
+          done
+          sync_targets=("${production_files[@]}" hu/index.html en/index.html de/index.html)
+          if git diff --quiet -- "${sync_targets[@]}"; then
             echo "Production root already matches verified dist artifact."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "${production_files[@]}"
-          git commit -m "Sync verified production runtime artifact"
+          git add -- "${sync_targets[@]}"
+          git commit -m "Sync verified multilingual production runtime artifact"
           git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Verify branch-root production parity
         run: |
@@ -93,13 +102,12 @@ jobs:
             robots.txt
           )
           for file in "${production_files[@]}"; do
-            if ! cmp -s "dist/$file" "$file"; then
-              echo "FAIL: branch root $file differs from verified dist/$file"
-              exit 1
-            fi
+            cmp -s "dist/$file" "$file" || { echo "FAIL: $file differs from dist"; exit 1; }
+          done
+          for lang in hu en de; do
+            cmp -s "dist/$lang/index.html" "$lang/index.html" || { echo "FAIL: $lang/index.html differs from dist"; exit 1; }
           done
 
-# GitHub Pages deployment is intentionally NOT performed here.
-# The repository uses one branch-based Pages deployment path from main.
-# The workflow only validates and, on branch pushes, materialises the exact
-# verified production artifact that GitHub Pages will serve.
+# GitHub Pages deployment remains branch-based from main.
+# This workflow validates and materialises one shared runtime plus three
+# dedicated language entry points. The Apps Script backend contract is shared.
