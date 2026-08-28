@@ -10,7 +10,7 @@ const pages = [
   { file: path.join(dist, 'de', 'index.html'), lang: 'de' }
 ];
 
-const designVersion = '20260828-c6';
+const designVersion = '20260828-c7';
 const headBlock = `
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=${designVersion}">
 <link rel="alternate icon" href="/favicon.svg?v=${designVersion}">
