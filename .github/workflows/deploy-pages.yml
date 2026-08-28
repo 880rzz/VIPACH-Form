@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -29,6 +29,32 @@ jobs:
         run: node build/build-form.mjs
       - name: Run multilingual contract QA
         run: node qa/i18n-contract-check.mjs
+      - name: Run residual translation coverage QA
+        run: node qa/i18n-coverage-check.mjs
+      - name: Verify production entrypoint is static
+        run: |
+          if grep -q "document.write(" dist/index.html; then
+            echo "FAIL: dist/index.html contains document.write"
+            exit 1
+          fi
+          if grep -q "FORM_SOURCE = './index-google-workspace-final.html'" dist/index.html; then
+            echo "FAIL: dist/index.html runtime-fetches the source form"
+            exit 1
+          fi
+          grep -q 'script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec' dist/index.html
+      - name: Sync verified static entrypoint to repository root
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cp dist/index.html index.html
+          if git diff --quiet -- index.html; then
+            echo "Root production entrypoint already matches verified build."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Sync verified static production entrypoint"
+          git push
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
