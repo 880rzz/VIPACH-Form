@@ -56,38 +56,25 @@
     const preferred = document.getElementById('preferredLanguage');
     if (preferred && !preferred.value && supported.includes(lang)) preferred.value = lang;
 
-    /* Mobile layout guard. */
     if (!document.getElementById('vipach-mobile-submit-layout-fix')) {
       const layoutStyle = document.createElement('style');
       layoutStyle.id = 'vipach-mobile-submit-layout-fix';
       layoutStyle.textContent = `
         @media (max-width: 520px) {
-          .utility-panel {
-            margin-bottom: 14px !important;
-          }
-          .utility-actions {
-            gap: 10px !important;
-          }
+          .utility-panel { margin-bottom: 14px !important; }
+          .utility-actions { gap: 10px !important; }
           .utility-actions .utility-status {
             flex: 0 0 auto !important;
             width: 100%;
             min-height: 0 !important;
             margin: 0;
           }
-          .utility-panel + .button-group {
-            margin-top: 18px !important;
-          }
+          .utility-panel + .button-group { margin-top: 18px !important; }
         }
       `;
       document.head.appendChild(layoutStyle);
     }
 
-    /*
-     * Apps Script response isolation.
-     * The POST response stays inside a hidden iframe. The top-level VIPACH page
-     * only redirects after receiving an explicit VIPACH_FORM_RESULT success
-     * message whose submissionId matches this exact submission attempt.
-     */
     const frameName = 'vipachSubmissionTransport';
     let transportFrame = document.querySelector(`iframe[name="${frameName}"]`);
     if (!transportFrame) {
@@ -149,8 +136,7 @@
       try {
         if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
       } catch (_) {}
-      const random = Math.random().toString(36).slice(2);
-      return `vipach-${Date.now().toString(36)}-${random}`;
+      return `vipach-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     };
 
     const settleSubmission = () => {
@@ -178,12 +164,6 @@
     };
 
     const isTrustedAppsScriptOrigin = origin => {
-      /*
-       * Apps Script HtmlService runs in a sandboxed iframe. Safari/WebKit may
-       * expose that sender as the opaque origin "null" instead of a Google host.
-       * We allow that sandbox case only after the message type and the one-time
-       * cryptographically random submissionId have both matched below.
-       */
       if (origin === 'null') return true;
       if (!origin) return false;
       try {
@@ -202,7 +182,6 @@
 
     window.addEventListener('message', event => {
       if (!submissionArmed || submissionSettled) return;
-
       const data = event.data;
       if (!data || typeof data !== 'object') return;
       if (data.type !== 'VIPACH_FORM_RESULT') return;
@@ -211,16 +190,36 @@
 
       if (data.status === 'success') {
         redirectToVerifiedSuccess(data.successUrl || '');
-        return;
-      }
-
-      if (data.status === 'error') {
+      } else if (data.status === 'error') {
         settleSubmission();
         showSubmissionError(String(data.message || copy.error));
       }
     });
 
-    /* Required-field navigation. */
+    /*
+     * Legacy Apps Script compatibility.
+     * The currently deployed backend may still return redirectHtml_() rather
+     * than postMessage. On success that hidden iframe navigates back to the
+     * same-origin /{lang}/success/ page. We only accept that exact same-origin
+     * destination as success. Google/error responses remain cross-origin and
+     * cannot be read here, so they can never produce a false success.
+     */
+    transportFrame.addEventListener('load', () => {
+      if (!submissionArmed || submissionSettled) return;
+      try {
+        const frameLocation = transportFrame.contentWindow && transportFrame.contentWindow.location;
+        if (!frameLocation) return;
+        const href = frameLocation.href;
+        if (!href || href === 'about:blank') return;
+        const candidate = new URL(href, location.origin);
+        if (candidate.origin !== location.origin) return;
+        if (!candidate.pathname.startsWith(`/${lang}/success/`)) return;
+        redirectToVerifiedSuccess(candidate.toString());
+      } catch (_) {
+        // Expected while the iframe is on script.google.com/googleusercontent.
+      }
+    });
+
     let navigationLocked = false;
     let highlightTimer = 0;
 
@@ -243,40 +242,26 @@
     const navigateToInvalid = field => {
       if (!(field instanceof HTMLElement) || navigationLocked) return;
       navigationLocked = true;
-
       openAncestorDetails(field);
       const target = getVisualTarget(field);
       target.classList.add('vipach-invalid-target');
-
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => {
-          target.scrollIntoView({
-            behavior: reducedMotion ? 'auto' : 'smooth',
-            block: 'center',
-            inline: 'nearest'
-          });
-
+          target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
           try { field.focus({ preventScroll: true }); }
           catch (_) { try { field.focus(); } catch (_) {} }
-
-          highlightTimer = window.setTimeout(() => {
-            target.classList.remove('vipach-invalid-target');
-          }, 2200);
+          highlightTimer = window.setTimeout(() => target.classList.remove('vipach-invalid-target'), 2200);
         });
       });
     };
 
     form.addEventListener('pointerdown', event => {
-      if (event.target instanceof Element && event.target.closest('button[type="submit"], input[type="submit"]')) {
-        resetNavigationCycle();
-      }
+      if (event.target instanceof Element && event.target.closest('button[type="submit"], input[type="submit"]')) resetNavigationCycle();
     }, true);
 
     form.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && !event.shiftKey && event.target instanceof Element && event.target.tagName !== 'TEXTAREA') {
-        resetNavigationCycle();
-      }
+      if (event.key === 'Enter' && !event.shiftKey && event.target instanceof Element && event.target.tagName !== 'TEXTAREA') resetNavigationCycle();
     }, true);
 
     form.addEventListener('invalid', event => {
@@ -292,15 +277,9 @@
     form.addEventListener('input', clearValidHighlight);
     form.addEventListener('change', clearValidHighlight);
 
-    /*
-     * A submit event means native constraint validation has passed. We generate
-     * an unguessable ID before the default POST occurs, then wait for the backend
-     * to echo that exact ID in its postMessage response.
-     */
     form.addEventListener('submit', event => {
       resetNavigationCycle();
       clearSubmissionAlert();
-
       activeSubmissionId = createSubmissionId();
       submissionIdField.value = activeSubmissionId;
       submissionSettled = false;
@@ -355,13 +334,10 @@
     document.documentElement.dataset.requiredFieldNavigation = 'true';
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
     document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
-    document.documentElement.dataset.submissionTransport = 'iframe-verified-postmessage';
-    document.documentElement.dataset.submissionTransportVersion = '3';
+    document.documentElement.dataset.submissionTransport = 'iframe-postmessage-or-same-origin-success';
+    document.documentElement.dataset.submissionTransportVersion = '4';
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once:true });
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
+  else init();
 })();
