@@ -20,7 +20,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify static production build
+        run: node build/build-form.mjs
       - name: Verify multilingual and backend contract
         run: node qa/i18n-contract-check.mjs
       - name: Verify residual translation coverage
         run: node qa/i18n-coverage-check.mjs
+      - name: Verify static entrypoint invariants
+        run: |
+          if grep -q "document.write(" dist/index.html; then
+            echo "FAIL: dist/index.html contains document.write"
+            exit 1
+          fi
+          if grep -q "FORM_SOURCE = './index-google-workspace-final.html'" dist/index.html; then
+            echo "FAIL: dist/index.html runtime-fetches the source form"
+            exit 1
+          fi
