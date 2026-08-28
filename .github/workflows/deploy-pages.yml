@@ -68,6 +68,19 @@ jobs:
           grep -q "en: {" google-apps-script-Code.gs
           grep -q "de: {" google-apps-script-Code.gs
           grep -q "form.vipach.at/' + resolveLanguage_(payload) + '/success/'" google-apps-script-Code.gs
+      - name: Verify multilingual LLM Deep Research disclosure
+        run: |
+          set -euo pipefail
+          grep -q "8. LLM- és Deep Research alapú elemzés" vipach-i18n-legal.js
+          grep -q "8. LLM-based and Deep Research analysis" vipach-i18n-legal.js
+          grep -q "8. LLM-basierte und Deep-Research-Analyse" vipach-i18n-legal.js
+          grep -q "Ez nem minden esetben történik automatikusan" vipach-i18n-legal.js
+          grep -q "This does not occur automatically in every case" vipach-i18n-legal.js
+          grep -q "Dies erfolgt nicht automatisch in jedem Fall" vipach-i18n-legal.js
+          grep -q "részben vagy egészben bekerülhetnek" vipach-i18n-legal.js
+          grep -q "included in whole or in part" vipach-i18n-legal.js
+          grep -q "ganz oder teilweise" vipach-i18n-legal.js
+          grep -q "label\[for=\\\"consent_2\\\"\]" vipach-i18n-legal.js
       - name: Verify ChatGPT deep audit master prompt contract
         run: |
           set -euo pipefail
