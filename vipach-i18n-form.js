@@ -1,16 +1,26 @@
 (() => {
   'use strict';
+
   const supported = ['hu','en','de'];
   const params = new URLSearchParams(location.search);
   let lang = (params.get('lang') || '').toLowerCase().split('-')[0];
+
   if (!supported.includes(lang)) {
-    try { lang = (localStorage.getItem('vipach_form_language_v1') || 'hu').toLowerCase(); } catch (_) { lang = 'hu'; }
+    try {
+      lang = (localStorage.getItem('vipach_form_language_v1') || 'hu').toLowerCase();
+    } catch (_) {
+      lang = 'hu';
+    }
   }
   if (!supported.includes(lang)) lang = 'hu';
 
   const init = () => {
     const form = document.getElementById('assessmentForm');
     if (!form) return;
+
+    const submitButton = document.getElementById('submitButton') || form.querySelector('button[type="submit"], input[type="submit"]');
+    const formAlert = document.getElementById('formAlert');
+    const AUTOSAVE_KEY = 'vipach_entity_audit_draft_v35';
 
     let hidden = form.querySelector('input[name="page_language"]');
     if (!hidden) {
@@ -20,6 +30,15 @@
       form.appendChild(hidden);
     }
     hidden.value = lang;
+
+    let submissionIdField = form.querySelector('input[name="submissionId"]');
+    if (!submissionIdField) {
+      submissionIdField = document.createElement('input');
+      submissionIdField.type = 'hidden';
+      submissionIdField.name = 'submissionId';
+      submissionIdField.id = 'submissionId';
+      form.appendChild(submissionIdField);
+    }
 
     const next = document.getElementById('nextUrl') || form.querySelector('input[name="_next"]');
     const successUrl = (() => {
@@ -35,14 +54,9 @@
     if (next) next.value = successUrl;
 
     const preferred = document.getElementById('preferredLanguage');
-    if (preferred && !preferred.value && ['hu','en','de'].includes(lang)) preferred.value = lang;
+    if (preferred && !preferred.value && supported.includes(lang)) preferred.value = lang;
 
-    /*
-     * Mobile layout guard.
-     * .utility-status has a desktop flex-basis of 220px. When .utility-actions
-     * switches to flex-direction:column on phones, that basis becomes vertical
-     * space and creates the large empty area above the submit buttons.
-     */
+    /* Mobile layout guard. */
     if (!document.getElementById('vipach-mobile-submit-layout-fix')) {
       const layoutStyle = document.createElement('style');
       layoutStyle.id = 'vipach-mobile-submit-layout-fix';
@@ -70,10 +84,9 @@
 
     /*
      * Apps Script response isolation.
-     * The Google Apps Script endpoint may return or redirect through a Google
-     * hosted page. On mobile Safari that response must never replace the form's
-     * top-level page. Submit into a hidden iframe, then move the top-level page
-     * to the first-party VIPACH success page after the response completes.
+     * The POST response stays inside a hidden iframe. The top-level VIPACH page
+     * only redirects after receiving an explicit VIPACH_FORM_RESULT success
+     * message whose submissionId matches this exact submission attempt.
      */
     const frameName = 'vipachSubmissionTransport';
     let transportFrame = document.querySelector(`iframe[name="${frameName}"]`);
@@ -88,33 +101,119 @@
     }
     form.target = frameName;
 
+    let activeSubmissionId = '';
     let submissionArmed = false;
-    let submissionStartedAt = 0;
-    let submissionFallbackTimer = 0;
-    let submissionRedirected = false;
+    let submissionSettled = false;
+    let submissionTimeoutTimer = 0;
 
-    const redirectToSuccess = () => {
-      if (submissionRedirected) return;
-      submissionRedirected = true;
-      submissionArmed = false;
-      window.clearTimeout(submissionFallbackTimer);
-      try { localStorage.removeItem('vipach_entity_audit_draft_v35'); } catch (_) {}
-      window.location.replace(successUrl);
+    const copy = {
+      hu: {
+        sending: 'KÜLDÉS FOLYAMATBAN...',
+        timeout: 'A szerver nem küldött vissza igazolt választ időben. Az űrlap helyi mentése megmaradt. Kérjük, ellenőrizze a kapcsolatot, majd próbálja újra.',
+        error: 'A beküldés technikai hibába ütközött. Az űrlap helyi mentése megmaradt; kérjük, próbálja újra.',
+        button: 'AUDIT ELINDÍTÁSA'
+      },
+      en: {
+        sending: 'SUBMITTING...',
+        timeout: 'The server did not return a verified response in time. Your local draft is still saved. Please check your connection and try again.',
+        error: 'A technical error occurred while submitting the form. Your local draft is still saved; please try again.',
+        button: 'START AUDIT'
+      },
+      de: {
+        sending: 'ÜBERMITTLUNG LÄUFT...',
+        timeout: 'Der Server hat nicht rechtzeitig eine bestätigte Antwort gesendet. Ihre lokale Zwischenspeicherung bleibt erhalten. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.',
+        error: 'Beim Absenden ist ein technischer Fehler aufgetreten. Ihre lokale Zwischenspeicherung bleibt erhalten; bitte versuchen Sie es erneut.',
+        button: 'AUDIT STARTEN'
+      }
+    }[lang];
+
+    const showSubmissionError = message => {
+      if (formAlert) {
+        formAlert.textContent = message;
+        formAlert.classList.add('show');
+        formAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = submitButton.dataset.originalText || copy.button;
+      }
     };
 
-    transportFrame.addEventListener('load', () => {
-      if (!submissionArmed || submissionRedirected) return;
-      // Ignore any initial about:blank load and only react to a real POST cycle.
-      if (Date.now() - submissionStartedAt < 350) return;
-      window.setTimeout(redirectToSuccess, 120);
+    const clearSubmissionAlert = () => {
+      if (!formAlert) return;
+      formAlert.textContent = '';
+      formAlert.classList.remove('show');
+    };
+
+    const createSubmissionId = () => {
+      try {
+        if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+      } catch (_) {}
+      const random = Math.random().toString(36).slice(2);
+      return `vipach-${Date.now().toString(36)}-${random}`;
+    };
+
+    const settleSubmission = () => {
+      submissionSettled = true;
+      submissionArmed = false;
+      window.clearTimeout(submissionTimeoutTimer);
+    };
+
+    const redirectToVerifiedSuccess = messageSuccessUrl => {
+      if (submissionSettled) return;
+      settleSubmission();
+      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
+
+      let destination = successUrl;
+      try {
+        if (messageSuccessUrl) {
+          const candidate = new URL(messageSuccessUrl, location.origin);
+          if (candidate.origin === location.origin && candidate.pathname.startsWith(`/${lang}/success/`)) {
+            destination = candidate.toString();
+          }
+        }
+      } catch (_) {}
+
+      window.location.replace(destination);
+    };
+
+    const isTrustedAppsScriptOrigin = origin => {
+      if (!origin) return false;
+      try {
+        const url = new URL(origin);
+        if (url.protocol !== 'https:') return false;
+        return (
+          url.hostname === 'script.google.com' ||
+          url.hostname === 'script.googleusercontent.com' ||
+          url.hostname.endsWith('.script.googleusercontent.com') ||
+          url.hostname.endsWith('.googleusercontent.com')
+        );
+      } catch (_) {
+        return false;
+      }
+    };
+
+    window.addEventListener('message', event => {
+      if (!submissionArmed || submissionSettled) return;
+      if (!isTrustedAppsScriptOrigin(event.origin)) return;
+
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type !== 'VIPACH_FORM_RESULT') return;
+      if (!activeSubmissionId || String(data.submissionId || '') !== activeSubmissionId) return;
+
+      if (data.status === 'success') {
+        redirectToVerifiedSuccess(data.successUrl || '');
+        return;
+      }
+
+      if (data.status === 'error') {
+        settleSubmission();
+        showSubmissionError(String(data.message || copy.error));
+      }
     });
 
-    /*
-     * Required-field navigation.
-     * Native constraint validation prevents the submit event from firing when a
-     * required field is missing, therefore the invalid event is handled in the
-     * capture phase. Only the first invalid control is navigated to per attempt.
-     */
+    /* Required-field navigation. */
     let navigationLocked = false;
     let highlightTimer = 0;
 
@@ -161,26 +260,22 @@
       });
     };
 
-    // Reset before mouse/touch submission so each attempt can navigate anew.
     form.addEventListener('pointerdown', event => {
       if (event.target instanceof Element && event.target.closest('button[type="submit"], input[type="submit"]')) {
         resetNavigationCycle();
       }
     }, true);
 
-    // Keyboard submission (Enter) follows the same behaviour.
     form.addEventListener('keydown', event => {
       if (event.key === 'Enter' && !event.shiftKey && event.target instanceof Element && event.target.tagName !== 'TEXTAREA') {
         resetNavigationCycle();
       }
     }, true);
 
-    // Browser-native required/type/pattern validation reaches this before submit.
     form.addEventListener('invalid', event => {
       if (event.target instanceof HTMLElement) navigateToInvalid(event.target);
     }, true);
 
-    // Remove the visual error state as soon as the field becomes valid.
     const clearValidHighlight = event => {
       const field = event.target;
       if (!(field instanceof HTMLElement) || typeof field.checkValidity !== 'function') return;
@@ -190,26 +285,44 @@
     form.addEventListener('input', clearValidHighlight);
     form.addEventListener('change', clearValidHighlight);
 
-    // A submit event means native constraint validation has passed. Arm the
-    // background transport before the browser performs its default POST action.
+    /*
+     * A submit event means native constraint validation has passed. We generate
+     * an unguessable ID before the default POST occurs, then wait for the backend
+     * to echo that exact ID in its signed-by-context postMessage response.
+     */
     form.addEventListener('submit', event => {
       resetNavigationCycle();
-      submissionRedirected = false;
-      submissionArmed = true;
-      submissionStartedAt = Date.now();
-      window.clearTimeout(submissionFallbackTimer);
+      clearSubmissionAlert();
 
-      // If a later validation handler cancels this submit, disarm after event
-      // propagation so a stale transport load cannot trigger a false redirect.
+      activeSubmissionId = createSubmissionId();
+      submissionIdField.value = activeSubmissionId;
+      submissionSettled = false;
+      submissionArmed = true;
+      window.clearTimeout(submissionTimeoutTimer);
+
+      if (submitButton) {
+        if (!submitButton.dataset.originalText) submitButton.dataset.originalText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = copy.sending;
+      }
+
       window.setTimeout(() => {
         if (event.defaultPrevented) {
           submissionArmed = false;
+          submissionSettled = false;
+          activeSubmissionId = '';
+          if (submitButton) {
+            submitButton.disabled = false;
+            submitButton.textContent = submitButton.dataset.originalText || copy.button;
+          }
           return;
         }
 
-        // Network fallback: keep the user on the first-party site even if a
-        // Google-hosted response never emits a reliable iframe load event.
-        submissionFallbackTimer = window.setTimeout(redirectToSuccess, 15000);
+        submissionTimeoutTimer = window.setTimeout(() => {
+          if (!submissionArmed || submissionSettled) return;
+          settleSubmission();
+          showSubmissionError(copy.timeout);
+        }, 30000);
       }, 0);
     }, true);
 
@@ -235,10 +348,13 @@
     document.documentElement.dataset.requiredFieldNavigation = 'true';
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
     document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
-    document.documentElement.dataset.submissionTransport = 'iframe-first-party-success';
-    document.documentElement.dataset.submissionTransportVersion = '1';
+    document.documentElement.dataset.submissionTransport = 'iframe-verified-postmessage';
+    document.documentElement.dataset.submissionTransportVersion = '2';
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
-  else init();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once:true });
+  } else {
+    init();
+  }
 })();
