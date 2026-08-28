@@ -53,6 +53,21 @@ jobs:
           grep -q "parent.closest('\\[data-i18n-key\\]')" dist/vipach-i18n.js
           grep -q 'VIPACH_I18N_FIELDS_TAIL' dist/vipach-i18n-fields.js
           grep -q 'VIPACH_I18N_COMPLETION' dist/vipach-i18n-fields.js
+      - name: Verify localized success and email confirmation contract
+        run: |
+          set -euo pipefail
+          grep -q '/${lang}/success/' vipach-i18n-form.js || true
+          grep -q 'new URL(`/${lang}/success/`, location.origin)' vipach-i18n-form.js
+          for lang in hu en de; do
+            test -f "$lang/success/index.html"
+            grep -qi 'spam' "$lang/success/index.html"
+          done
+          grep -q 'sendClientConfirmationEmail_(payload)' google-apps-script-Code.gs
+          grep -q 'page_language' google-apps-script-Code.gs
+          grep -q "hu: {" google-apps-script-Code.gs
+          grep -q "en: {" google-apps-script-Code.gs
+          grep -q "de: {" google-apps-script-Code.gs
+          grep -q "form.vipach.at/' + resolveLanguage_(payload) + '/success/'" google-apps-script-Code.gs
       - name: Sync verified production artifact to branch root
         if: github.event_name == 'push'
         run: |
@@ -106,8 +121,10 @@ jobs:
           done
           for lang in hu en de; do
             cmp -s "dist/$lang/index.html" "$lang/index.html" || { echo "FAIL: $lang/index.html differs from dist"; exit 1; }
+            test -f "$lang/success/index.html" || { echo "FAIL: missing $lang/success/index.html"; exit 1; }
           done
 
 # GitHub Pages deployment remains branch-based from main.
 # This workflow validates and materialises one shared runtime plus three
-# dedicated language entry points. The Apps Script backend contract is shared.
+# dedicated language entry points. The Apps Script backend contract is shared,
+# while each language has its own post-submit success screen and confirmation email.

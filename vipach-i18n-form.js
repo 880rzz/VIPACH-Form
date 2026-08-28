@@ -24,9 +24,8 @@
     const next = document.getElementById('nextUrl') || form.querySelector('input[name="_next"]');
     if (next) {
       try {
-        const url = new URL(next.value || location.origin + '/');
-        if (lang === 'hu') url.searchParams.delete('lang');
-        else url.searchParams.set('lang', lang);
+        const url = new URL(`/${lang}/success/`, location.origin);
+        url.searchParams.set('lang', lang);
         next.value = url.toString();
       } catch (_) {}
     }
