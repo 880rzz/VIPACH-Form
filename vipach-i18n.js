@@ -298,7 +298,7 @@
   const translateTextNode = (node) => {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
-    if (!parent || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;
+    if (!parent || parent.closest('[data-i18n-key]') || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;
     const raw = node.nodeValue;
     const clean = normalize(raw);
     if (!clean) return;
@@ -311,6 +311,7 @@
 
   const translateAttributes = (root = document) => {
     root.querySelectorAll?.('[aria-label], [title], [placeholder]').forEach((el) => {
+      if (el.closest('[data-i18n-key]')) return;
       ['aria-label', 'title', 'placeholder'].forEach((attr) => {
         if (!el.hasAttribute(attr)) return;
         const source = el.getAttribute(attr);

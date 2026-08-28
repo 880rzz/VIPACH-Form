@@ -2935,7 +2935,9 @@
       return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
     };
 
-    if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+    let sessionUnlocked = false;
+    try { sessionUnlocked = sessionStorage.getItem(AUTH_KEY) === 'true'; } catch (_) {}
+    if (sessionUnlocked) {
       showProtectedContent();
     }
 
@@ -2952,7 +2954,7 @@
         try {
           const typedHash = await sha256(typedPassword);
           if (typedHash === PASSWORD_HASH) {
-            sessionStorage.setItem(AUTH_KEY, 'true');
+            try { sessionStorage.setItem(AUTH_KEY, 'true'); } catch (_) {}
             showProtectedContent();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           } else {
@@ -3166,7 +3168,7 @@
           setAutosaveStatus('Korábbi helyi mentés visszatöltve: ' + restoredTime + '. A mezők újraindítás után is megmaradtak.');
         } catch (error) {
           console.warn('Autosave restore failed', error);
-          localStorage.removeItem(AUTOSAVE_KEY);
+          try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
           setAutosaveStatus('A korábbi helyi mentés sérült volt, ezért törölve lett. Az automatikus mentés újraindult.');
         }
       };
@@ -3414,7 +3416,7 @@
 
       const params = new URLSearchParams(window.location.search);
       if (params.get('sent') === '1') {
-        localStorage.removeItem(AUTOSAVE_KEY);
+        try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
         const message = document.getElementById('successMessage');
         if (message) {
           message.classList.add('show');
@@ -3465,7 +3467,7 @@
       if (resetButton && form) {
         resetButton.addEventListener('click', () => {
           form.reset();
-          localStorage.removeItem(AUTOSAVE_KEY);
+          try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
           clearAlert();
           setAutosaveStatus('A helyi mentés törölve. Az űrlap tiszta lappal indul.');
           if (submitButton) {
@@ -3480,7 +3482,7 @@
 
       if (clearDraftButton) {
         clearDraftButton.addEventListener('click', () => {
-          localStorage.removeItem(AUTOSAVE_KEY);
+          try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
           setAutosaveStatus('A helyi mentés törölve ebben a böngészőben.');
         });
       }
