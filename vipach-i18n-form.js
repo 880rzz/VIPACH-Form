@@ -1,16 +1,12 @@
 (() => {
   'use strict';
 
-  const supported = ['hu','en','de'];
+  const supported = ['hu', 'en', 'de'];
   const params = new URLSearchParams(location.search);
   let lang = (params.get('lang') || '').toLowerCase().split('-')[0];
-
   if (!supported.includes(lang)) {
-    try {
-      lang = (localStorage.getItem('vipach_form_language_v1') || 'hu').toLowerCase();
-    } catch (_) {
-      lang = 'hu';
-    }
+    try { lang = (localStorage.getItem('vipach_form_language_v1') || 'hu').toLowerCase(); }
+    catch (_) { lang = 'hu'; }
   }
   if (!supported.includes(lang)) lang = 'hu';
 
@@ -22,23 +18,24 @@
     const formAlert = document.getElementById('formAlert');
     const AUTOSAVE_KEY = 'vipach_entity_audit_draft_v35';
 
-    let hidden = form.querySelector('input[name="page_language"]');
-    if (!hidden) {
-      hidden = document.createElement('input');
-      hidden.type = 'hidden';
-      hidden.name = 'page_language';
-      form.appendChild(hidden);
-    }
-    hidden.value = lang;
+    const ensureHidden = (name, id) => {
+      let field = form.querySelector(`input[name="${name}"]`);
+      if (!field) {
+        field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = name;
+        if (id) field.id = id;
+        form.appendChild(field);
+      }
+      return field;
+    };
 
-    let submissionIdField = form.querySelector('input[name="submissionId"]');
-    if (!submissionIdField) {
-      submissionIdField = document.createElement('input');
-      submissionIdField.type = 'hidden';
-      submissionIdField.name = 'submissionId';
-      submissionIdField.id = 'submissionId';
-      form.appendChild(submissionIdField);
-    }
+    const languageField = ensureHidden('page_language');
+    languageField.value = lang;
+    const submissionIdField = ensureHidden('submissionId', 'submissionId');
+    const sourceField = ensureHidden('formSourceUrl', 'formSourceUrl');
+    const clientPageField = ensureHidden('clientPageUrl', 'clientPageUrl');
+    const timestampField = ensureHidden('clientSubmissionTimestamp', 'clientSubmissionTimestamp');
 
     const next = document.getElementById('nextUrl') || form.querySelector('input[name="_next"]');
     const successUrl = (() => {
@@ -50,11 +47,10 @@
         return `/${lang}/success/?lang=${encodeURIComponent(lang)}`;
       }
     })();
-
     if (next) next.value = successUrl;
 
     const preferred = document.getElementById('preferredLanguage');
-    if (preferred && !preferred.value && supported.includes(lang)) preferred.value = lang;
+    if (preferred && !preferred.value) preferred.value = lang;
 
     if (!document.getElementById('vipach-mobile-submit-layout-fix')) {
       const layoutStyle = document.createElement('style');
@@ -96,25 +92,31 @@
     const copy = {
       hu: {
         sending: 'KÜLDÉS FOLYAMATBAN...',
-        timeout: 'A szerver nem küldött vissza igazolt választ időben. Az űrlap helyi mentése megmaradt. Kérjük, ellenőrizze a kapcsolatot, majd próbálja újra.',
+        timeout: 'A szerver nem küldött vissza igazolt választ időben. Az űrlap helyi mentése megmaradt. Kérjük, próbálja újra.',
         error: 'A beküldés technikai hibába ütközött. Az űrlap helyi mentése megmaradt; kérjük, próbálja újra.',
         button: 'AUDIT ELINDÍTÁSA'
       },
       en: {
         sending: 'SUBMITTING...',
-        timeout: 'The server did not return a verified response in time. Your local draft is still saved. Please check your connection and try again.',
+        timeout: 'The server did not return a verified response in time. Your local draft is still saved. Please try again.',
         error: 'A technical error occurred while submitting the form. Your local draft is still saved; please try again.',
         button: 'START AUDIT'
       },
       de: {
         sending: 'ÜBERMITTLUNG LÄUFT...',
-        timeout: 'Der Server hat nicht rechtzeitig eine bestätigte Antwort gesendet. Ihre lokale Zwischenspeicherung bleibt erhalten. Bitte prüfen Sie die Verbindung und versuchen Sie es erneut.',
+        timeout: 'Der Server hat nicht rechtzeitig eine bestätigte Antwort gesendet. Ihre lokale Zwischenspeicherung bleibt erhalten. Bitte versuchen Sie es erneut.',
         error: 'Beim Absenden ist ein technischer Fehler aufgetreten. Ihre lokale Zwischenspeicherung bleibt erhalten; bitte versuchen Sie es erneut.',
         button: 'AUDIT STARTEN'
       }
     }[lang];
 
-    const showSubmissionError = message => {
+    const clearAlert = () => {
+      if (!formAlert) return;
+      formAlert.textContent = '';
+      formAlert.classList.remove('show');
+    };
+
+    const showError = message => {
       if (formAlert) {
         formAlert.textContent = message;
         formAlert.classList.add('show');
@@ -126,108 +128,86 @@
       }
     };
 
-    const clearSubmissionAlert = () => {
-      if (!formAlert) return;
-      formAlert.textContent = '';
-      formAlert.classList.remove('show');
-    };
-
     const createSubmissionId = () => {
       try {
-        if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
       } catch (_) {}
-      return `vipach-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+      return `vipach-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
     };
 
-    const settleSubmission = () => {
+    const settle = () => {
       submissionSettled = true;
       submissionArmed = false;
       window.clearTimeout(submissionTimeoutTimer);
     };
 
-    const redirectToVerifiedSuccess = messageSuccessUrl => {
+    const redirectSuccess = candidateUrl => {
       if (submissionSettled) return;
-      settleSubmission();
+      settle();
       try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
-
       let destination = successUrl;
       try {
-        if (messageSuccessUrl) {
-          const candidate = new URL(messageSuccessUrl, location.origin);
+        if (candidateUrl) {
+          const candidate = new URL(candidateUrl, location.origin);
           if (candidate.origin === location.origin && candidate.pathname.startsWith(`/${lang}/success/`)) {
             destination = candidate.toString();
           }
         }
       } catch (_) {}
-
       window.location.replace(destination);
     };
 
-    const isTrustedAppsScriptOrigin = origin => {
-      if (origin === 'null') return true;
-      if (!origin) return false;
-      try {
-        const url = new URL(origin);
-        if (url.protocol !== 'https:') return false;
-        return (
-          url.hostname === 'script.google.com' ||
-          url.hostname === 'script.googleusercontent.com' ||
-          url.hostname.endsWith('.script.googleusercontent.com') ||
-          url.hostname.endsWith('.googleusercontent.com')
-        );
-      } catch (_) {
-        return false;
+    const normalizeMessageData = raw => {
+      if (raw && typeof raw === 'object') return raw;
+      if (typeof raw === 'string') {
+        try {
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (_) { return null; }
       }
+      return null;
     };
 
+    /*
+     * Google Apps Script responses can traverse multiple sandbox/wrapper frames.
+     * The sender origin may therefore vary between browsers. Authentication is
+     * tied to the one-time unpredictable submissionId generated immediately
+     * before this exact POST. Messages without that exact nonce are ignored.
+     */
     window.addEventListener('message', event => {
       if (!submissionArmed || submissionSettled) return;
-      const data = event.data;
-      if (!data || typeof data !== 'object') return;
-      if (data.type !== 'VIPACH_FORM_RESULT') return;
+      const data = normalizeMessageData(event.data);
+      if (!data || data.type !== 'VIPACH_FORM_RESULT') return;
       if (!activeSubmissionId || String(data.submissionId || '') !== activeSubmissionId) return;
-      if (!isTrustedAppsScriptOrigin(event.origin)) return;
-
       if (data.status === 'success') {
-        redirectToVerifiedSuccess(data.successUrl || '');
+        redirectSuccess(data.successUrl || '');
       } else if (data.status === 'error') {
-        settleSubmission();
-        showSubmissionError(String(data.message || copy.error));
+        settle();
+        showError(String(data.message || copy.error));
       }
     });
 
-    /*
-     * Legacy Apps Script compatibility.
-     * The currently deployed backend may still return redirectHtml_() rather
-     * than postMessage. On success that hidden iframe navigates back to the
-     * same-origin /{lang}/success/ page. We only accept that exact same-origin
-     * destination as success. Google/error responses remain cross-origin and
-     * cannot be read here, so they can never produce a false success.
-     */
+    /* Legacy backend: accept only an actual same-origin success destination. */
     transportFrame.addEventListener('load', () => {
       if (!submissionArmed || submissionSettled) return;
       try {
-        const frameLocation = transportFrame.contentWindow && transportFrame.contentWindow.location;
-        if (!frameLocation) return;
-        const href = frameLocation.href;
+        const href = transportFrame.contentWindow?.location?.href || '';
         if (!href || href === 'about:blank') return;
         const candidate = new URL(href, location.origin);
         if (candidate.origin !== location.origin) return;
         if (!candidate.pathname.startsWith(`/${lang}/success/`)) return;
-        redirectToVerifiedSuccess(candidate.toString());
+        redirectSuccess(candidate.toString());
       } catch (_) {
-        // Expected while the iframe is on script.google.com/googleusercontent.
+        // Expected while the response remains on a Google origin.
       }
     });
 
     let navigationLocked = false;
     let highlightTimer = 0;
-
     const resetNavigationCycle = () => {
       navigationLocked = false;
       window.clearTimeout(highlightTimer);
     };
-
     const openAncestorDetails = field => {
       let current = field.parentElement;
       while (current && current !== form) {
@@ -235,53 +215,50 @@
         current = current.parentElement;
       }
     };
-
-    const getVisualTarget = field =>
-      field.closest('.form-group, .acknowledgement-panel, .checkbox-item, .radio-item') || field;
-
+    const visualTarget = field => field.closest('.form-group, .acknowledgement-panel, .checkbox-item, .radio-item') || field;
     const navigateToInvalid = field => {
       if (!(field instanceof HTMLElement) || navigationLocked) return;
       navigationLocked = true;
       openAncestorDetails(field);
-      const target = getVisualTarget(field);
+      const target = visualTarget(field);
       target.classList.add('vipach-invalid-target');
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
-          try { field.focus({ preventScroll: true }); }
-          catch (_) { try { field.focus(); } catch (_) {} }
-          highlightTimer = window.setTimeout(() => target.classList.remove('vipach-invalid-target'), 2200);
-        });
-      });
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+        try { field.focus({ preventScroll: true }); } catch (_) { try { field.focus(); } catch (_) {} }
+        highlightTimer = window.setTimeout(() => target.classList.remove('vipach-invalid-target'), 2200);
+      }));
     };
 
     form.addEventListener('pointerdown', event => {
       if (event.target instanceof Element && event.target.closest('button[type="submit"], input[type="submit"]')) resetNavigationCycle();
     }, true);
-
     form.addEventListener('keydown', event => {
       if (event.key === 'Enter' && !event.shiftKey && event.target instanceof Element && event.target.tagName !== 'TEXTAREA') resetNavigationCycle();
     }, true);
-
     form.addEventListener('invalid', event => {
       if (event.target instanceof HTMLElement) navigateToInvalid(event.target);
     }, true);
-
     const clearValidHighlight = event => {
       const field = event.target;
-      if (!(field instanceof HTMLElement) || typeof field.checkValidity !== 'function') return;
-      if (!field.checkValidity()) return;
-      getVisualTarget(field).classList.remove('vipach-invalid-target');
+      if (!(field instanceof HTMLElement) || typeof field.checkValidity !== 'function' || !field.checkValidity()) return;
+      visualTarget(field).classList.remove('vipach-invalid-target');
     };
     form.addEventListener('input', clearValidHighlight);
     form.addEventListener('change', clearValidHighlight);
 
     form.addEventListener('submit', event => {
       resetNavigationCycle();
-      clearSubmissionAlert();
+      clearAlert();
+
       activeSubmissionId = createSubmissionId();
       submissionIdField.value = activeSubmissionId;
+      sourceField.value = location.href;
+      clientPageField.value = location.href;
+      timestampField.value = new Date().toISOString();
+      languageField.value = lang;
+      if (next) next.value = successUrl;
+
       submissionSettled = false;
       submissionArmed = true;
       window.clearTimeout(submissionTimeoutTimer);
@@ -303,12 +280,11 @@
           }
           return;
         }
-
         submissionTimeoutTimer = window.setTimeout(() => {
           if (!submissionArmed || submissionSettled) return;
-          settleSubmission();
-          showSubmissionError(copy.timeout);
-        }, 30000);
+          settle();
+          showError(copy.timeout);
+        }, 45000);
       }, 0);
     }, true);
 
@@ -320,12 +296,8 @@
           outline: 2px solid var(--error, #C0392B);
           outline-offset: 4px;
           border-radius: var(--radius-sm, 12px);
-          box-shadow: 0 0 0 5px rgba(192, 57, 43, 0.09);
-          transition: outline-color .2s ease, box-shadow .2s ease;
+          box-shadow: 0 0 0 5px rgba(192,57,43,.09);
           scroll-margin-block: 110px;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .vipach-invalid-target { transition: none; }
         }
       `;
       document.head.appendChild(style);
@@ -334,10 +306,10 @@
     document.documentElement.dataset.requiredFieldNavigation = 'true';
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
     document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
-    document.documentElement.dataset.submissionTransport = 'iframe-postmessage-or-same-origin-success';
-    document.documentElement.dataset.submissionTransportVersion = '4';
+    document.documentElement.dataset.submissionTransport = 'iframe-nonce-verified-v5';
+    document.documentElement.dataset.submissionTransportVersion = '5';
   };
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
