@@ -35,8 +35,6 @@ html = html
   .replace('<body class="locked">', '<body class="unlocked">')
   .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
   .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">')
-  // Production is intentionally public. Keep leftover legacy authentication
-  // runtime harmless even when Safari/private browsing blocks Web Storage.
   .replace(
     "if (sessionStorage.getItem(AUTH_KEY) === 'true') {",
     "let sessionUnlocked = false;\n    try { sessionUnlocked = sessionStorage.getItem(AUTH_KEY) === 'true'; } catch (_) {}\n    if (sessionUnlocked) {"
@@ -50,10 +48,6 @@ html = html
     "try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}"
   );
 
-// The repository root is what branch-based GitHub Pages serves. Generated
-// production assets therefore have dedicated source inputs so the build can
-// safely sync the exact verified output back to root without overwriting its
-// own source modules.
 const scripts = [
   'vipach-i18n-keyed.js',
   'vipach-i18n-fields.js',
@@ -64,9 +58,26 @@ const scripts = [
   'vipach-i18n-dynamic.js'
 ];
 
-const scriptTags = scripts.map((file) => `<script src="./${file}" defer></script>`).join('\n');
-html = html.replace('</head>', `${scriptTags}\n</head>`);
-fs.writeFileSync(path.join(dist, 'index.html'), html, 'utf8');
+const languageBootstrap = (lang) => `<script data-vipach-language="${lang}">(function(){try{var u=new URL(location.href);u.searchParams.set('lang','${lang}');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}})();</script>`;
+const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}" defer></script>`).join('\n');
+
+const withLanguage = (baseHtml, lang, prefix) => {
+  let page = baseHtml.replace(/<html\s+lang="[^"]*"/, `<html lang="${lang}"`);
+  page = page.replace('</head>', `${languageBootstrap(lang)}\n${scriptTags(prefix)}\n</head>`);
+  return page;
+};
+
+// Root stays the Hungarian entry point for backwards compatibility.
+const rootHtml = withLanguage(html, 'hu', './');
+fs.writeFileSync(path.join(dist, 'index.html'), rootHtml, 'utf8');
+
+// Dedicated, stable language URLs. All three pages use the same form markup,
+// the same runtime modules and the same Google Apps Script backend contract.
+for (const lang of ['hu', 'en', 'de']) {
+  const langDir = path.join(dist, lang);
+  fs.mkdirSync(langDir, { recursive: true });
+  fs.writeFileSync(path.join(langDir, 'index.html'), withLanguage(html, lang, '../'), 'utf8');
+}
 
 for (const file of scripts) {
   const target = path.join(dist, file);
@@ -86,9 +97,6 @@ for (const file of scripts) {
     continue;
   }
 
-  // The legacy sentence translator is generated from an immutable source
-  // module and guarded so keyed-owned content cannot enter MutationObserver
-  // feedback loops in production.
   let legacy = read('vipach-i18n-legacy.js');
   const originalGuard = "if (!parent || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;";
   const keyedGuard = "if (!parent || parent.closest('[data-i18n-key]') || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA'].includes(parent.tagName)) return;";
@@ -109,8 +117,13 @@ for (const file of ['CNAME', 'robots.txt']) {
 
 const endpoint = 'https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec';
 const built = read('dist/index.html');
+const builtEn = read('dist/en/index.html');
+const builtDe = read('dist/de/index.html');
+const builtHu = read('dist/hu/index.html');
 const builtLegacy = read('dist/vipach-i18n.js');
 const builtFields = read('dist/vipach-i18n-fields.js');
+const languagePages = { hu: builtHu, en: builtEn, de: builtDe };
+
 const assertions = [
   [!built.includes('document.write('), 'production HTML must not contain document.write'],
   [!built.includes("FORM_SOURCE = './index-google-workspace-final.html'"), 'production HTML must not runtime-fetch the source form'],
@@ -124,7 +137,10 @@ const assertions = [
   [built.indexOf('vipach-i18n-fields.js') < built.indexOf('vipach-i18n.js'), 'field-ID translations must load before legacy sentence translator'],
   [builtFields.includes('VIPACH_I18N_FIELDS') && builtFields.includes('VIPACH_I18N_FIELDS_TAIL') && builtFields.includes('VIPACH_I18N_COMPLETION'), 'field-ID and completion migration modules are bundled into one production asset'],
   [builtLegacy.includes("parent.closest('[data-i18n-key]')"), 'legacy text translator must skip keyed-owned content'],
-  [builtLegacy.includes("el.closest('[data-i18n-key]')"), 'legacy attribute translator must skip keyed-owned content']
+  [builtLegacy.includes("el.closest('[data-i18n-key]')"), 'legacy attribute translator must skip keyed-owned content'],
+  [Object.entries(languagePages).every(([lang, page]) => page.includes(`<html lang="${lang}"`) && page.includes(`data-vipach-language="${lang}"`)), 'HU/EN/DE have dedicated forced-language entry points'],
+  [Object.values(languagePages).every((page) => page.includes(`action="${endpoint}"`)), 'all language pages use the same Apps Script endpoint'],
+  [builtHu.includes('../vipach-i18n-keyed.js') && builtEn.includes('../vipach-i18n-keyed.js') && builtDe.includes('../vipach-i18n-keyed.js'), 'language pages share root runtime assets']
 ];
 
 let failed = false;
@@ -133,4 +149,4 @@ for (const [ok, message] of assertions) {
   else { console.error('FAIL:', message); failed = true; }
 }
 if (failed) process.exit(1);
-console.log(`Built static production form: ${path.relative(root, path.join(dist, 'index.html'))}`);
+console.log('Built static production form with dedicated /hu/, /en/ and /de/ entry points.');
