@@ -11,6 +11,13 @@ fs.mkdirSync(dist, { recursive: true });
 
 let html = fs.readFileSync(sourcePath, 'utf8');
 
+const oldAiHeading = '8. AI-eszközök használata';
+const newLlmHeading = '8. LLM- és Deep Research eszközök használata';
+const oldAiNotice = 'Az audit előkészítése során AI-alapú vagy deep search elemzőeszközök szakmai segédeszközként használhatók. Ezek nem hoznak kizárólag automatizált, joghatással vagy hasonlóan jelentős hatással járó döntést. A stratégiai következtetés emberi szakmai kontroll mellett készül. Ahol lehetséges, adatminimalizálást, anonimizálást vagy pszeudonimizálást kell alkalmazni.';
+const newLlmNotice = 'Az audit és stratégiai elemzés elkészítése során LLM-alapú vagy Deep Research jellegű kutatási és elemzési eszközök szakmai segédeszközként használhatók. Ilyen feldolgozás nem minden megbízás vagy adat esetében történik automatikusan; alkalmazásáról a Szolgáltató az adott feladat szakmai igénye és célja alapján dönt. Amennyiben ilyen eszköz használatára kerül sor, a kérdőívben és a kapcsolódó dokumentumokban megadott adatok és információk – ideértve a kapcsolattartási, számlázási, üzleti és technikai adatokat is – részben vagy egészben bekerülhetnek az adott LLM-alapú vagy Deep Research kutatási és elemzési folyamatba, kizárólag a megbízás teljesítésével összefüggő célból. Ezek az eszközök nem hoznak kizárólag automatizált, joghatással vagy hasonlóan jelentős hatással járó döntést; a stratégiai következtetés emberi szakmai kontroll mellett készül.';
+const oldResearchConsent = 'Tudomásul veszem, hogy az előzetes elemzés nyilvános forrásokra, az általam megadott adatokra, deep search kutatásra és emberi szakmai értelmezésre épülhet; az AI-eszközök csak elemzési segédeszközként használhatók, nem önálló döntéshozóként.';
+const newResearchConsent = 'Tudomásul veszem, hogy az audit és stratégiai elemzés elkészítése során az általam megadott adatok és információk – szükség esetén részben vagy egészben – LLM-alapú vagy Deep Research jellegű kutatási és elemzési folyamatba kerülhetnek. Ez nem minden esetben történik automatikusan, és kizárólag a megbízás teljesítésének célját szolgálja; az ilyen eszközök nem önálló döntéshozók.';
+
 html = html
   .replace(
     'Jelszóval védett VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap form.vipach.at domainen.',
@@ -32,6 +39,9 @@ html = html
     'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása és a jelszó megadása után a korábban kitöltött mezők visszatöltődnek.',
     'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek.'
   )
+  .replace(oldAiHeading, newLlmHeading)
+  .replace(oldAiNotice, newLlmNotice)
+  .replace(oldResearchConsent, newResearchConsent)
   .replace('<body class="locked">', '<body class="unlocked">')
   .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
   .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">')
@@ -145,6 +155,7 @@ const builtDe = read('dist/de/index.html');
 const builtHu = read('dist/hu/index.html');
 const builtLegacy = read('dist/vipach-i18n.js');
 const builtFields = read('dist/vipach-i18n-fields.js');
+const builtLegal = read('dist/vipach-i18n-legal.js');
 const languagePages = { hu: builtHu, en: builtEn, de: builtDe };
 
 const assertions = [
@@ -164,7 +175,9 @@ const assertions = [
   [builtLegacy.includes("segments.push(next);") && builtLegacy.includes("url.searchParams.delete('lang');"), 'language switcher must route to dedicated HU/EN/DE paths'],
   [Object.entries(languagePages).every(([lang, page]) => page.includes(`<html lang="${lang}"`) && page.includes(`data-vipach-language="${lang}"`)), 'HU/EN/DE have dedicated forced-language entry points'],
   [Object.values(languagePages).every((page) => page.includes(`action="${endpoint}"`)), 'all language pages use the same Apps Script endpoint'],
-  [builtHu.includes('../vipach-i18n-keyed.js') && builtEn.includes('../vipach-i18n-keyed.js') && builtDe.includes('../vipach-i18n-keyed.js'), 'language pages share root runtime assets']
+  [builtHu.includes('../vipach-i18n-keyed.js') && builtEn.includes('../vipach-i18n-keyed.js') && builtDe.includes('../vipach-i18n-keyed.js'), 'language pages share root runtime assets'],
+  [built.includes(newLlmHeading) && built.includes(newLlmNotice) && built.includes(newResearchConsent), 'production HU includes explicit optional LLM / Deep Research processing disclosure and consent'],
+  [builtLegal.includes('LLM-based or Deep Research') && builtLegal.includes('LLM-basierte oder Deep-Research'), 'EN/DE legal runtime includes LLM / Deep Research disclosure translations']
 ];
 
 let failed = false;
