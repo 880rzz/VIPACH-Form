@@ -68,8 +68,9 @@ const scripts = [
   'vipach-i18n-dynamic.js'
 ];
 
+const ASSET_VERSION = '20260828-7';
 const languageBootstrap = (lang) => `<script data-vipach-language="${lang}">(function(){try{var u=new URL(location.href);u.searchParams.set('lang','${lang}');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}})();</script>`;
-const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}" defer></script>`).join('\n');
+const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}?v=${ASSET_VERSION}" defer></script>`).join('\n');
 
 const withLanguage = (baseHtml, lang, prefix) => {
   let page = baseHtml.replace(/<html\s+lang="[^"]*"/, `<html lang="${lang}"`);
@@ -166,7 +167,7 @@ const assertions = [
   [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
   [!built.includes("if (sessionStorage.getItem(AUTH_KEY) === 'true')"), 'production startup must tolerate blocked sessionStorage'],
   [built.includes('let sessionUnlocked = false;'), 'production startup storage guard must be present'],
-  [scripts.every((file) => built.includes(file)), 'all multilingual scripts must be loaded'],
+  [scripts.every((file) => built.includes(`${file}?v=${ASSET_VERSION}`)), 'all multilingual scripts must be cache-busted'],
   [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n-fields.js'), 'keyed core must load before field-ID translations'],
   [built.indexOf('vipach-i18n-fields.js') < built.indexOf('vipach-i18n.js'), 'field-ID translations must load before legacy sentence translator'],
   [builtFields.includes('VIPACH_I18N_FIELDS') && builtFields.includes('VIPACH_I18N_FIELDS_TAIL') && builtFields.includes('VIPACH_I18N_COMPLETION'), 'field-ID and completion migration modules are bundled into one production asset'],
@@ -175,7 +176,7 @@ const assertions = [
   [builtLegacy.includes("segments.push(next);") && builtLegacy.includes("url.searchParams.delete('lang');"), 'language switcher must route to dedicated HU/EN/DE paths'],
   [Object.entries(languagePages).every(([lang, page]) => page.includes(`<html lang="${lang}"`) && page.includes(`data-vipach-language="${lang}"`)), 'HU/EN/DE have dedicated forced-language entry points'],
   [Object.values(languagePages).every((page) => page.includes(`action="${endpoint}"`)), 'all language pages use the same Apps Script endpoint'],
-  [builtHu.includes('../vipach-i18n-keyed.js') && builtEn.includes('../vipach-i18n-keyed.js') && builtDe.includes('../vipach-i18n-keyed.js'), 'language pages share root runtime assets'],
+  [builtHu.includes(`../vipach-i18n-keyed.js?v=${ASSET_VERSION}`) && builtEn.includes(`../vipach-i18n-keyed.js?v=${ASSET_VERSION}`) && builtDe.includes(`../vipach-i18n-keyed.js?v=${ASSET_VERSION}`), 'language pages share cache-busted root runtime assets'],
   [built.includes(newLlmHeading) && built.includes(newLlmNotice) && built.includes(newResearchConsent), 'production HU includes explicit optional LLM / Deep Research processing disclosure and consent'],
   [builtLegal.includes('LLM-based or Deep Research') && builtLegal.includes('LLM-basierte oder Deep-Research'), 'EN/DE legal runtime includes LLM / Deep Research disclosure translations']
 ];
