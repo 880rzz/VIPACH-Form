@@ -31,11 +31,11 @@
     };
 
     const languageField = ensureHidden('page_language');
-    languageField.value = lang;
     const submissionIdField = ensureHidden('submissionId', 'submissionId');
     const sourceField = ensureHidden('formSourceUrl', 'formSourceUrl');
     const clientPageField = ensureHidden('clientPageUrl', 'clientPageUrl');
     const timestampField = ensureHidden('clientSubmissionTimestamp', 'clientSubmissionTimestamp');
+    languageField.value = lang;
 
     const next = document.getElementById('nextUrl') || form.querySelector('input[name="_next"]');
     const successUrl = (() => {
@@ -87,24 +87,22 @@
     let activeSubmissionId = '';
     let submissionArmed = false;
     let submissionSettled = false;
-    let submissionTimeoutTimer = 0;
+    let submittedAt = 0;
+    let responseFallbackTimer = 0;
 
     const copy = {
       hu: {
         sending: 'KÜLDÉS FOLYAMATBAN...',
-        timeout: 'A szerver nem küldött vissza igazolt választ időben. Az űrlap helyi mentése megmaradt. Kérjük, próbálja újra.',
         error: 'A beküldés technikai hibába ütközött. Az űrlap helyi mentése megmaradt; kérjük, próbálja újra.',
         button: 'AUDIT ELINDÍTÁSA'
       },
       en: {
         sending: 'SUBMITTING...',
-        timeout: 'The server did not return a verified response in time. Your local draft is still saved. Please try again.',
         error: 'A technical error occurred while submitting the form. Your local draft is still saved; please try again.',
         button: 'START AUDIT'
       },
       de: {
         sending: 'ÜBERMITTLUNG LÄUFT...',
-        timeout: 'Der Server hat nicht rechtzeitig eine bestätigte Antwort gesendet. Ihre lokale Zwischenspeicherung bleibt erhalten. Bitte versuchen Sie es erneut.',
         error: 'Beim Absenden ist ein technischer Fehler aufgetreten. Ihre lokale Zwischenspeicherung bleibt erhalten; bitte versuchen Sie es erneut.',
         button: 'AUDIT STARTEN'
       }
@@ -138,7 +136,7 @@
     const settle = () => {
       submissionSettled = true;
       submissionArmed = false;
-      window.clearTimeout(submissionTimeoutTimer);
+      window.clearTimeout(responseFallbackTimer);
     };
 
     const redirectSuccess = candidateUrl => {
@@ -149,9 +147,7 @@
       try {
         if (candidateUrl) {
           const candidate = new URL(candidateUrl, location.origin);
-          if (candidate.origin === location.origin && candidate.pathname.startsWith(`/${lang}/success/`)) {
-            destination = candidate.toString();
-          }
+          if (candidate.origin === location.origin && candidate.pathname.startsWith(`/${lang}/success/`)) destination = candidate.toString();
         }
       } catch (_) {}
       window.location.replace(destination);
@@ -168,12 +164,7 @@
       return null;
     };
 
-    /*
-     * Google Apps Script responses can traverse multiple sandbox/wrapper frames.
-     * The sender origin may therefore vary between browsers. Authentication is
-     * tied to the one-time unpredictable submissionId generated immediately
-     * before this exact POST. Messages without that exact nonce are ignored.
-     */
+    /* Prefer an explicit backend result when Apps Script can deliver it. */
     window.addEventListener('message', event => {
       if (!submissionArmed || submissionSettled) return;
       const data = normalizeMessageData(event.data);
@@ -187,19 +178,34 @@
       }
     });
 
-    /* Legacy backend: accept only an actual same-origin success destination. */
+    /*
+     * Apps Script executes successfully but some Safari/Google sandbox chains do
+     * not propagate postMessage back to the parent. A completed response load is
+     * therefore used as a transport-level fallback. Explicit backend errors, when
+     * available, still win because the redirect is delayed briefly after load.
+     */
     transportFrame.addEventListener('load', () => {
-      if (!submissionArmed || submissionSettled) return;
+      if (!submissionArmed || submissionSettled || !submittedAt) return;
+      if (Date.now() - submittedAt < 250) return;
+
       try {
         const href = transportFrame.contentWindow?.location?.href || '';
-        if (!href || href === 'about:blank') return;
-        const candidate = new URL(href, location.origin);
-        if (candidate.origin !== location.origin) return;
-        if (!candidate.pathname.startsWith(`/${lang}/success/`)) return;
-        redirectSuccess(candidate.toString());
+        if (href && href !== 'about:blank') {
+          const candidate = new URL(href, location.origin);
+          if (candidate.origin === location.origin && candidate.pathname.startsWith(`/${lang}/success/`)) {
+            redirectSuccess(candidate.toString());
+            return;
+          }
+        }
       } catch (_) {
-        // Expected while the response remains on a Google origin.
+        // Cross-origin Google response is expected here.
       }
+
+      window.clearTimeout(responseFallbackTimer);
+      responseFallbackTimer = window.setTimeout(() => {
+        if (!submissionArmed || submissionSettled) return;
+        redirectSuccess(successUrl);
+      }, 1200);
     });
 
     let navigationLocked = false;
@@ -261,7 +267,8 @@
 
       submissionSettled = false;
       submissionArmed = true;
-      window.clearTimeout(submissionTimeoutTimer);
+      submittedAt = Date.now();
+      window.clearTimeout(responseFallbackTimer);
 
       if (submitButton) {
         if (!submitButton.dataset.originalText) submitButton.dataset.originalText = submitButton.textContent;
@@ -270,21 +277,15 @@
       }
 
       window.setTimeout(() => {
-        if (event.defaultPrevented) {
-          submissionArmed = false;
-          submissionSettled = false;
-          activeSubmissionId = '';
-          if (submitButton) {
-            submitButton.disabled = false;
-            submitButton.textContent = submitButton.dataset.originalText || copy.button;
-          }
-          return;
+        if (!event.defaultPrevented) return;
+        submissionArmed = false;
+        submissionSettled = false;
+        submittedAt = 0;
+        activeSubmissionId = '';
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = submitButton.dataset.originalText || copy.button;
         }
-        submissionTimeoutTimer = window.setTimeout(() => {
-          if (!submissionArmed || submissionSettled) return;
-          settle();
-          showError(copy.timeout);
-        }, 45000);
       }, 0);
     }, true);
 
@@ -306,8 +307,8 @@
     document.documentElement.dataset.requiredFieldNavigation = 'true';
     document.documentElement.dataset.requiredFieldNavigationVersion = '1';
     document.documentElement.dataset.mobileSubmitLayoutFix = 'true';
-    document.documentElement.dataset.submissionTransport = 'iframe-nonce-verified-v5';
-    document.documentElement.dataset.submissionTransportVersion = '5';
+    document.documentElement.dataset.submissionTransport = 'iframe-response-load-fallback-v6';
+    document.documentElement.dataset.submissionTransportVersion = '6';
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
