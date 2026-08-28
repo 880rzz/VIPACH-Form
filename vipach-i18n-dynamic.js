@@ -7,7 +7,88 @@
     try { lang = (localStorage.getItem('vipach_form_language_v1') || 'hu').toLowerCase().split('-')[0]; }
     catch (_) { lang = 'hu'; }
   }
-  if (!['en','de'].includes(lang)) return;
+
+  /*
+   * Shared multilingual typography guard.
+   * Display text only: form values, field names, action URLs, page_language and
+   * backend contracts are intentionally left untouched.
+   */
+  const NBSP = '\u00A0';
+  const excludedTypographyTags = new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA','INPUT','SELECT','OPTION','CODE','PRE']);
+
+  const normalizeTypography = value => {
+    if (!value || typeof value !== 'string') return value;
+    let next = value;
+
+    // Keep grouped amounts together: "2 000 EUR", "2.000 EUR", "2 000 HUF".
+    next = next.replace(/\b(\d{1,3}(?:[ .]\d{3})+)[ \t]+(EUR|HUF|Ft)\b/g, (_, amount, currency) =>
+      amount.replace(/[ .]/g, NBSP) + NBSP + currency
+    );
+
+    // Keep ordinary number + currency combinations together as well.
+    next = next.replace(/\b(\d+(?:[.,]\d+)?)[ \t]+(EUR|HUF|Ft)\b/g, `$1${NBSP}$2`);
+    next = next.replace(/(\d+(?:[.,]\d+)?)[ \t]*(€)/g, `$1${NBSP}$2`);
+
+    // Keep numbers attached to short time/quantity units in all three languages.
+    next = next.replace(
+      /\b(\d+(?:[.,]\d+)?)[ \t]+(órás?|nap(?:os|ig)?|hét|hetes|hónap(?:os)?|év(?:es)?|hours?|hour|days?|day|weeks?|week|months?|month|years?|year|Stunden?|Stunde|Tage?|Tag|Wochen?|Woche|Monate?|Monat|Jahre?|Jahr)\b/gi,
+      `$1${NBSP}$2`
+    );
+
+    // Never allow a percent sign to detach from its number.
+    next = next.replace(/(\d+(?:[.,]\d+)?)[ \t]*%/g, '$1%');
+
+    return next;
+  };
+
+  const normalizeTypographyNode = node => {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    const parent = node.parentElement;
+    if (!parent || excludedTypographyTags.has(parent.tagName)) return;
+    const next = normalizeTypography(node.nodeValue);
+    if (next !== node.nodeValue) node.nodeValue = next;
+  };
+
+  const normalizeTypographyTree = root => {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) return normalizeTypographyNode(root);
+    if (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(normalizeTypographyNode);
+  };
+
+  const installTypographyStyles = () => {
+    if (document.getElementById('vipach-typography-guard')) return;
+    const style = document.createElement('style');
+    style.id = 'vipach-typography-guard';
+    style.textContent = `
+      h1, h2, h3, h4, summary, .field-label, .form-group label,
+      .price-badge, .price-decision, .progress-meta, .eyebrow {
+        word-break: normal;
+        overflow-wrap: normal;
+        hyphens: manual;
+        text-wrap: balance;
+      }
+      p, li, .field-help, .micro-intro, .fineprint, .submit-note,
+      .legal-note, .checkbox-item label, .radio-item label,
+      .terms-body, .privacy-body, .commercial-card, .deliverable-item,
+      .value-tile, .path-card, .story-box, .intro-box, .promise-box {
+        word-break: normal;
+        overflow-wrap: normal;
+        hyphens: manual;
+        text-wrap: pretty;
+      }
+      a, .utility-status {
+        overflow-wrap: anywhere;
+      }
+      .price-badge strong, .price-decision strong {
+        white-space: nowrap;
+      }
+    `;
+    document.head.appendChild(style);
+  };
 
   /*
    * Final editorial quality layer.
@@ -15,6 +96,8 @@
    * form action, page_language and Apps Script contracts stay untouched.
    */
   const applyEditorialOverrides = () => {
+    if (!['en','de'].includes(lang)) return;
+
     const keyedApi = window.VIPACH_I18N_KEYS;
     const messages = keyedApi?.messages;
     const setMessage = (key, locale, value) => {
@@ -78,6 +161,7 @@
   };
 
   const applyConsentDisclosure = () => {
+    if (!['en','de'].includes(lang)) return;
     const label = document.querySelector('label[for="consent_2"]');
     if (!label || !consentDisclosure[lang]) return;
     label.replaceChildren(document.createTextNode(consentDisclosure[lang] + ' '));
@@ -143,6 +227,7 @@
   const keyed = () => window.VIPACH_I18N_KEYS;
 
   const translate = value => {
+    if (!['en','de'].includes(lang)) return value;
     if (!value || typeof value !== 'string') return value;
     const api = keyed();
     if (!api || typeof api.get !== 'function') return value;
@@ -171,7 +256,8 @@
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
     const parent = node.parentElement;
     if (!parent || ['SCRIPT','STYLE','NOSCRIPT','TEXTAREA'].includes(parent.tagName)) return;
-    const next = translate(node.nodeValue);
+    const translated = translate(node.nodeValue);
+    const next = normalizeTypography(translated);
     if (next !== node.nodeValue) node.nodeValue = next;
   };
 
@@ -185,10 +271,14 @@
   };
 
   const start = () => {
+    installTypographyStyles();
     applyEditorialOverrides();
     run(document.body);
+    normalizeTypographyTree(document.body);
     applyConsentDisclosure();
+    normalizeTypographyTree(document.body);
     if (lang === 'de') document.documentElement.lang = 'de-AT';
+
     const observer = new MutationObserver(mutations => {
       mutations.forEach(m => {
         if (m.type === 'characterData') translateText(m.target);
@@ -196,9 +286,12 @@
       });
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+
     document.documentElement.dataset.i18nEditorialPolish = 'true';
-    document.documentElement.dataset.i18nEditorialPolishVersion = '1';
-    document.documentElement.dataset.llmDeepResearchConsent = 'true';
+    document.documentElement.dataset.i18nEditorialPolishVersion = '2';
+    document.documentElement.dataset.typographyGuard = 'true';
+    document.documentElement.dataset.typographyGuardVersion = '1';
+    if (['en','de'].includes(lang)) document.documentElement.dataset.llmDeepResearchConsent = 'true';
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
