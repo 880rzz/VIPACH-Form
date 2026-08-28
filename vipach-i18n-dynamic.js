@@ -9,6 +9,69 @@
   }
   if (!['en','de'].includes(lang)) return;
 
+  /*
+   * Final editorial quality layer.
+   * This intentionally changes display copy only. Backend field names, values,
+   * form action, page_language and Apps Script contracts stay untouched.
+   */
+  const applyEditorialOverrides = () => {
+    const keyedApi = window.VIPACH_I18N_KEYS;
+    const messages = keyedApi?.messages;
+    const setMessage = (key, locale, value) => {
+      if (messages?.[key]) messages[key][locale] = value;
+    };
+
+    setMessage('shell.kicker', 'de', 'Aufbau digitaler Entitäten · Deep Search · KI-Verständlichkeit');
+    setMessage('shell.hero.title', 'de', 'Audit digitaler Entitäten und Deep-Search-Strategie');
+    setMessage('section.c3', 'en', 'C3. Programme feasibility, resources and decision-making context');
+    setMessage('section.c3', 'de', 'C3. Umsetzbarkeit des Programms, Ressourcen und Entscheidungssituation');
+    setMessage('section.c4', 'en', 'C4. Business reality test — objective, evidence and AI recommendation potential');
+    setMessage('section.c4', 'de', 'C4. Business-Realitätstest — Ziel, Nachweise und Potenzial für KI-Empfehlungen');
+    setMessage('option.focus.ai', 'en', 'AI clarity and reduction of inaccurate AI answers');
+    setMessage('option.focus.reputation', 'en', 'Reputation clarification and exposure analysis');
+    setMessage('option.focus.reputation', 'de', 'Reputationsklärung und Analyse von Angriffsflächen');
+    setMessage('option.research.strategic', 'en', 'Strategic, export-market and vulnerability analysis');
+    setMessage('option.research.strategic', 'de', 'Strategische Analyse von Exportchancen und Angriffsflächen');
+    setMessage('runtime.validation.terms', 'de', 'Bitte bestätigen Sie, dass Sie die allgemeinen fachlichen Beratungsbedingungen akzeptieren.');
+
+    const fields = window.VIPACH_I18N_FIELDS?.fields;
+    const setField = (id, part, locale, value) => {
+      if (fields?.[id]?.[part]) fields[id][part][locale] = value;
+    };
+    setField('ownerOneSentence', 'label', 'de', 'Wie möchten Sie, dass die Welt und KI Sie in einem Satz verstehen?');
+    setField('ownerOriginStory', 'label', 'de', 'Berufliche Anfänge und wichtige Wendepunkte');
+    setField('companyFutureMarkets', 'help', 'de', 'Dies bestimmt die geografische, sprachliche, Presse-, Domain- und Partnerstrategie.');
+    setField('companyFuturePositioning', 'help', 'de', 'KI und Markt müssen verstehen, ob das Unternehmen günstiger Lieferant, Premium-Partner, spezialisierter Fachanbieter, exportfähiger Hersteller oder ein anderer strategischer Akteur ist.');
+    setField('decisionMakers', 'help', 'en', 'Knowing the decision-makers helps ensure the strategy is commercially feasible, not only professionally sound.');
+
+    const tail = window.VIPACH_I18N_FIELDS_TAIL?.fields;
+    const setTail = (id, part, locale, value) => {
+      if (tail?.[id]?.[part]) tail[id][part][locale] = value;
+    };
+    setTail('billingName', 'help', 'de', 'Der Unternehmens-, Einzelunternehmer- oder Organisationsname, auf den eine etwaige Auditgebühr in Rechnung gestellt wird.');
+    setTail('billingContact', 'help', 'en', 'The person available for invoicing, payment requests or administrative questions.');
+    setTail('billingContact', 'help', 'de', 'Die Person, die für Rechnungs-, Zahlungs- oder administrative Rückfragen erreichbar ist.');
+    setTail('billingEmail', 'help', 'de', 'An diese Adresse können Rechnungen, Zahlungsaufforderungen oder Rückfragen zur Abrechnung gesendet werden.');
+
+    const completion = window.VIPACH_I18N_COMPLETION;
+    if (completion?.helpers) {
+      if (completion.helpers.muskScalableOffer) {
+        completion.helpers.muskScalableOffer[1] = 'Das zeigt, was sich skalieren lässt. Der Aufbau digitaler Entitäten ist dann besonders wirksam, wenn klar ist, welcher Marktwert verstärkt werden soll.';
+      }
+      if (completion.helpers.muskCostOfInaction) {
+        completion.helpers.muskCostOfInaction[1] = 'Das zeigt, was tatsächlich auf dem Spiel steht: verlorene Marktchancen, ein unzutreffendes KI-Bild, schwache Exportpositionierung, Nachfolgerisiken, geringerer Unternehmenswert oder verpasste Möglichkeiten.';
+      }
+      if (completion.helpers.merlinKnownButNotDigital) {
+        completion.helpers.merlinKnownButNotDigital[1] = 'Das ist eine der stärksten Fragen beim Aufbau digitaler Entitäten. Strategie erfindet oft keine neue Identität, sondern macht sichtbar, was bereits existiert.';
+      }
+      if (completion.helpers.merlinTransformation) {
+        completion.helpers.merlinTransformation[1] = 'Der Aufbau digitaler Entitäten ist ein Entwicklungsbogen: wo Person, Unternehmen oder Marke startet, wohin sie sich entwickelt und welche Marktposition erreicht werden soll.';
+      }
+    }
+  };
+
+  applyEditorialOverrides();
+
   const legacyExact = new Map([
     ['A böngésző helyi tárhelye nem elérhető, ezért az automatikus mentés nem aktív. Kapcsolja ki a privát módot vagy engedélyezze az oldaladatokat.', 'runtime.autosave.unavailable'],
     ['Automatikus mentés aktív ebben a böngészőben. A kitöltés újraindítás után is visszatölthető.', 'runtime.autosave.active'],
@@ -33,6 +96,34 @@
     { re: /^Korábbi helyi mentés visszatöltve:\s*(.+)\. A mezők újraindítás után is megmaradtak\.$/, key: 'runtime.autosave.restored', value: m => m[1] }
   ];
 
+  const productionExact = {
+    'Ez az űrlap nem nyilvános marketingfelület, hanem stratégiai diagnosztikai eszköz. Célja a Digitális Entitás Audit, deep search alapú előkészítés, kapcsolatfelvétel, pontosító kérdések, auditdokumentum elkészítése és esetleges későbbi ajánlat előkészítése.': {
+      en: 'This form is not a public marketing page; it is a strategic diagnostic tool. Its purpose is to prepare a Digital Entity Audit and deep-search analysis, support contact and clarification, produce the audit document and, where relevant, prepare a subsequent proposal.',
+      de: 'Dieses Formular ist keine öffentliche Marketingseite, sondern ein strategisches Diagnoseinstrument. Es dient der Vorbereitung eines Digital Entity Audits und einer Deep-Search-Analyse, der Kontaktaufnahme und Klärung offener Fragen, der Erstellung des Auditdokuments sowie gegebenenfalls der Vorbereitung eines späteren Angebots.'
+    },
+    'stratégiai diagnosztikai űrlap': {
+      en: 'strategic diagnostic form',
+      de: 'strategisches Diagnoseformular'
+    },
+    'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek.': {
+      en: 'If the computer or browser is restarted, previously completed fields can be restored for up to 7 days when the questionnaire is reopened.',
+      de: 'Nach einem Neustart des Computers oder Browsers können zuvor ausgefüllte Felder beim erneuten Öffnen des Fragebogens bis zu 7 Tage lang wiederhergestellt werden.'
+    }
+  };
+
+  const editorialExact = {
+    en: new Map([
+      ['What inner truth cannot be replaced by artificial marketing?', 'What inner truth cannot be replaced by inauthentic marketing?'],
+      ['What single ingredient is missing today for the brand to present a more complete picture?', 'What single element is missing today for the brand to present a more complete picture?']
+    ]),
+    de: new Map([
+      ['Welches eine konkrete Geschäftsergebnis erwarten Sie vom Entity Building?', 'Welches konkrete Geschäftsergebnis erwarten Sie vom Aufbau Ihrer digitalen Entität?'],
+      ['Welche innere Wahrheit lässt sich nicht durch künstliches Marketing ersetzen?', 'Welche innere Wahrheit lässt sich nicht durch aufgesetztes Marketing ersetzen?'],
+      ['Welcher eine Baustein fehlt heute, damit die Marke ein vollständigeres Bild zeigt?', 'Welcher einzelne Baustein fehlt heute, damit die Marke ein vollständigeres Bild zeigt?'],
+      ['Auf Basis der ausgewählten Elemente kann das Entity-Building-Programm starten.', 'Auf Basis der ausgewählten Elemente kann das Programm zum Aufbau digitaler Entitäten starten.']
+    ])
+  };
+
   const keyed = () => window.VIPACH_I18N_KEYS;
 
   const translate = value => {
@@ -43,6 +134,12 @@
     const leading = value.match(/^\s*/)?.[0] || '';
     const trailing = value.match(/\s*$/)?.[0] || '';
     const clean = value.trim();
+
+    const production = productionExact[clean];
+    if (production?.[lang]) return leading + production[lang] + trailing;
+
+    const polished = editorialExact[lang]?.get(clean);
+    if (polished) return leading + polished + trailing;
 
     const exactKey = legacyExact.get(clean);
     if (exactKey) return leading + api.get(exactKey, lang) + trailing;
@@ -72,7 +169,9 @@
   };
 
   const start = () => {
+    applyEditorialOverrides();
     run(document.body);
+    if (lang === 'de') document.documentElement.lang = 'de-AT';
     const observer = new MutationObserver(mutations => {
       mutations.forEach(m => {
         if (m.type === 'characterData') translateText(m.target);
@@ -80,6 +179,8 @@
       });
     });
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    document.documentElement.dataset.i18nEditorialPolish = 'true';
+    document.documentElement.dataset.i18nEditorialPolishVersion = '1';
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });

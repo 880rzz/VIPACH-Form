@@ -11,7 +11,8 @@ const extra = read('vipach-i18n-extra.js');
 const legal = read('vipach-i18n-legal.js');
 const legacy = read('vipach-i18n.js');
 const completion = read('vipach-i18n-completion.js');
-const translationCorpus = [keyed, fields, fieldsTail, extra, legal, legacy, completion]
+const dynamic = read('vipach-i18n-dynamic.js');
+const translationCorpus = [keyed, fields, fieldsTail, extra, legal, legacy, completion, dynamic]
   .join('\n')
   .replace(/\s+/g, ' ');
 
@@ -81,10 +82,29 @@ for (const id of ['consent_1','consent_2','consent_3','consent_4','consent_5','t
   if (!fieldsTail.includes(`${id}:`)) failures.push(`critical stable-ID migration missing: ${id}`);
 }
 
+// Production build rewrites several Hungarian source strings before the i18n
+// runtime starts. These rewritten strings must have explicit EN/DE ownership,
+// otherwise a translated page can silently expose Hungarian copy.
+const requiredProductionPolish = [
+  'Ez az űrlap nem nyilvános marketingfelület, hanem stratégiai diagnosztikai eszköz.',
+  'stratégiai diagnosztikai űrlap',
+  'legfeljebb 7 napig',
+  'Umsetzbarkeit des Programms',
+  'AI recommendation potential',
+  'Welches konkrete Geschäftsergebnis erwarten Sie vom Aufbau Ihrer digitalen Entität?',
+  'aufgesetztes Marketing',
+  'i18nEditorialPolishVersion'
+];
+for (const marker of requiredProductionPolish) {
+  checked += 1;
+  if (!dynamic.includes(marker)) failures.push(`production editorial coverage missing: ${marker}`);
+}
+
 if (failures.length) {
   console.error(`FAIL: translation coverage has ${failures.length} uncovered item(s)`);
   failures.forEach((item) => console.error(' -', item));
   process.exit(1);
 }
-console.log(`PASS: ${checked} labels/helpers/legal-commercial items have HU/EN/DE translation ownership or verified fallback coverage.`);
+console.log(`PASS: ${checked} labels/helpers/legal-commercial/editorial items have HU/EN/DE translation ownership or verified fallback coverage.`);
 console.log('PASS: no critical consent/commercial field depends solely on sentence matching.');
+console.log('PASS: production-only source rewrites and final EN/DE editorial corrections are covered.');
