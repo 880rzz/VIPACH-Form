@@ -37,6 +37,7 @@ jobs:
             node --check "$file"
           done
           node --check dist/vipach-icons.js
+          node --check dist/analytics-consent.js
       - name: Verify language entrypoints and shared backend contract
         run: |
           set -euo pipefail
@@ -50,6 +51,7 @@ jobs:
             grep -q '<body class="unlocked">' "$page"
             grep -q '<main id="protectedContent">' "$page"
             grep -q '/vipach-c-level.css' "$page"
+            grep -q 'analytics-consent.js' "$page"
             grep -q '/vipach-icons.js' "$page"
             grep -q '/favicon.svg' "$page"
             grep -q 'og-vipach.svg' "$page"
@@ -102,6 +104,7 @@ jobs:
           set -euo pipefail
           production_files=(
             index.html
+            analytics-consent.js
             vipach-i18n-keyed.js
             vipach-i18n-fields.js
             vipach-i18n-extra.js
