@@ -137,10 +137,12 @@ jobs:
           git commit -m "Sync verified multilingual production runtime artifact"
           git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Verify branch-root production parity
+        if: github.event_name == 'push'
         run: |
           set -euo pipefail
           production_files=(
             index.html
+            analytics-consent.js
             vipach-i18n-keyed.js
             vipach-i18n-fields.js
             vipach-i18n-extra.js
