@@ -59,6 +59,7 @@ html = html
   );
 
 const scripts = [
+  'analytics-consent.js',
   'vipach-i18n-keyed.js',
   'vipach-i18n-fields.js',
   'vipach-i18n-extra.js',
