@@ -5,7 +5,7 @@ GOOGLE WORKSPACE / GOOGLE APPS SCRIPT TELEPÍTÉS — VIPACH FORM
 Éles Web App URL az index.html-ben:
 https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec
 
-CONFIG ellenőrzés a google-apps-script-Code.gs fájlban:
+CONFIG ellenőrzés a .github/apps-script/google-apps-script-Code.gs fájlban:
 - RECIPIENT_EMAIL: office@vipach.at
 - DEFAULT_SUCCESS_URL: https://form.vipach.at/hu/success/
 - STRICT_SOURCE_CHECK: true
@@ -19,12 +19,12 @@ Nyelvi működés:
 - Az Apps Script a page_language alapján választja ki a visszaigazoló email nyelvét.
 - Ha a page_language hiányzik vagy hibás, a preferredLanguage, végső fallbackként a magyar nyelv használatos.
 
-FONTOS: a google-apps-script-Code.gs repóbeli módosítása önmagában nem frissíti a már telepített Google Apps Script Web Appot. A visszaigazoló email funkció élesítéséhez a Google Apps Script projektben is frissíteni kell a Code.gs tartalmát, majd új Web App deployment-verziót kell készíteni ugyanahhoz a deploymenthez. Ha a deployment URL változatlan marad, a frontendhez nem kell hozzányúlni.
+FONTOS: a .github/apps-script/google-apps-script-Code.gs repóbeli módosítása önmagában nem frissíti a már telepített Google Apps Script Web Appot. A visszaigazoló email funkció élesítéséhez a Google Apps Script projektben is frissíteni kell a Code.gs tartalmát, majd új Web App deployment-verziót kell készíteni ugyanahhoz a deploymenthez. Ha a deployment URL változatlan marad, a frontendhez nem kell hozzányúlni.
 
 Telepítés / frissítés:
 1. Nyisd meg: https://script.google.com
 2. Nyisd meg a VIPACH formhoz tartozó Apps Script projektet.
-3. A Code.gs tartalmát cseréld a repo google-apps-script-Code.gs teljes tartalmára.
+3. A Code.gs tartalmát cseréld a repo .github/apps-script/google-apps-script-Code.gs teljes tartalmára.
 4. Mentés.
 5. Első telepítésnél futtasd egyszer a testSetup() függvényt és engedélyezd a jogosultságokat. Meglévő éles rendszerben a testSetup() futtatása nem szükséges.
 6. Deploy / Manage deployments.

@@ -1,5 +1,7 @@
 # VIPACH for Business — stratégiai diagnózis form
 
+Az Apps Script fejlesztői források helye a repóban: `.github/apps-script/`. Ezeket a webhely nem publikálja. Az áthelyezés nem módosítja az éles Apps Script telepítést.
+
 Domain: `form.vipach.at`
 
 Ez az űrlap a business.vipach.at kapcsolatfelvétel utáni stratégiai diagnosztikai kérdőíve. A korábbi kliensoldali jelszókapu megszűnt; a fő domain közvetlenül a kérdőívre visz.
@@ -20,4 +22,4 @@ Ez az űrlap a business.vipach.at kapcsolatfelvétel utáni stratégiai diagnosz
 
 A Google Apps Script deployment változatlan. A frontend hardening nem igényel Apps Script-módosítást vagy új Web App telepítést.
 
-A `google-apps-script-Code.gs` fájlban jelenleg `STRICT_SOURCE_CHECK: true`, ezért az éles formot `https://form.vipach.at` alatt kell tesztelni.
+A `.github/apps-script/google-apps-script-Code.gs` fájlban jelenleg `STRICT_SOURCE_CHECK: true`, ezért az éles formot `https://form.vipach.at` alatt kell tesztelni.
