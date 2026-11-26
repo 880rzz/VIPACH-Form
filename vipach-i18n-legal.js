@@ -35,16 +35,179 @@
     'Blattlinie / oldal célja:': ['Editorial purpose / purpose of the page:','Blattlinie / Zweck der Seite:'],
     'Verzió:': ['Version:','Version:']
   };
+  // Exact mixed-node and accessibility text preserved in both the build and runtime.
+  const remainingCopy = {
+    "Bánhalmi Norbert e.U. | Wien, Österreich": [
+      "Bánhalmi Norbert e.U. | Vienna, Austria",
+      "Bánhalmi Norbert e.U. | Wien, Österreich"
+    ],
+    "✓ Köszönjük a válaszokat. A beküldött adatok alapján elindulhat a 96 órás deep search alapú audit és stratégiai előkészítés.": [
+      "✓ Thank you for your answers. The information you submitted can now be used to begin the 96-hour deep-search audit and strategic preparation.",
+      "✓ Vielen Dank für Ihre Antworten. Auf Grundlage der übermittelten Angaben können das 96-Stunden-Audit mit Deep Search und die strategische Vorbereitung beginnen."
+    ],
+    "Ez az űrlap a kapcsolatfelvétel utáni stratégiai diagnózis előkészítésére szolgál. Kérjük, csak olyan adatot adjon meg, amely az audit szempontjából valóban szükséges. Ne írjon be különleges kategóriájú személyes adatot — például egészségügyi adatot, politikai véleményt, vallási meggyőződést, szakszervezeti tagságot, szexuális életre vonatkozó információt vagy biometrikus/genetikai adatot — és harmadik személy üzleti vagy személyes titkát csak akkor említse, ha annak megosztására jogosult.": [
+      "This form prepares the strategic diagnosis after initial contact. Provide only information that is genuinely needed for the audit. Do not enter special-category personal data, such as health data, political opinions, religious beliefs, trade-union membership, information about sex life, or biometric or genetic data. Mention a third party’s business or personal confidential information only if you are authorised to share it.",
+      "Dieses Formular dient der Vorbereitung der strategischen Diagnose nach der Kontaktaufnahme. Geben Sie nur Daten an, die für das Audit tatsächlich erforderlich sind. Geben Sie keine besonderen Kategorien personenbezogener Daten ein, etwa Gesundheitsdaten, politische Meinungen, religiöse Überzeugungen, Gewerkschaftszugehörigkeit, Angaben zum Sexualleben oder biometrische bzw. genetische Daten. Geschäftsgeheimnisse oder personenbezogene vertrauliche Angaben Dritter dürfen Sie nur nennen, wenn Sie zur Weitergabe berechtigt sind."
+    ],
+    "Az űrlap noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ. A részletes adatkezelési tájékoztató lent, az űrlap részeként olvasható.": [
+      "The form is set to noindex, uses Google Workspace, Apps Script and Google Sheets for technical processing, and automatically saves a draft locally in your browser. The full privacy notice is below, within the form.",
+      "Das Formular ist auf noindex gesetzt, nutzt Google Workspace, Apps Script und Google Sheets für die technische Verarbeitung und speichert einen Entwurf automatisch lokal in Ihrem Browser. Die ausführlichen Datenschutzhinweise finden Sie weiter unten im Formular."
+    ],
+    "Ez kijelöli a kutatás fő útvonalát. Több cél is választható, mert a tulajdonos és a cég digitális képe sokszor kézen fogva jár — néha túl szorosan is.": [
+      "This sets the direction for the research. You can choose more than one objective, as the owner’s and the company’s digital profiles are often closely connected.",
+      "Das bestimmt die Richtung der Recherche. Sie können mehrere Ziele auswählen, da die digitalen Profile des Eigentümers und des Unternehmens oft eng verbunden sind."
+    ],
+    "Az űrlap beküldésével a 96 órás audit és stratégiai értékelés elindításához szükséges adatok kerülnek továbbításra. A beküldés Google Workspace-alapú technikai feldolgozón keresztül történik: az adatok e-mail értesítésben és Google Sheet archívumban is rögzítésre kerülhetnek. A teljes megvalósítási program külön, egyedi ajánlat és megállapodás alapján indulhat el.": [
+      "Submitting the form sends the data needed to start the 96-hour audit and strategic assessment. The submission is handled using Google Workspace; the data may be recorded in an email notification and a Google Sheet archive. The full implementation programme can begin only on the basis of a separate, individual proposal and agreement.",
+      "Mit dem Absenden werden die Daten übermittelt, die zum Start des 96-Stunden-Audits und der strategischen Bewertung erforderlich sind. Google Workspace übernimmt die technische Verarbeitung; die Daten können in einer E-Mail-Benachrichtigung und einem Google-Sheets-Archiv erfasst werden. Das vollständige Umsetzungsprogramm kann nur auf Grundlage eines gesonderten individuellen Angebots und einer Vereinbarung beginnen."
+    ],
+    "szerződéskötést megelőző lépések:": [
+      "pre-contractual steps:",
+      "vorvertragliche Maßnahmen:"
+    ],
+    "audit- és ajánlat-előkészítés, pontosítás, ügyfélkommunikáció;": [
+      "preparing the audit and proposal, clarification, client communication;",
+      "Audit- und Angebotsvorbereitung, Klärung und Kundenkommunikation;"
+    ],
+    "jogos érdek:": [
+      "legitimate interest:",
+      "berechtigtes Interesse:"
+    ],
+    "csalás- és spamvédelem, dokumentált kapcsolattartás, üzleti igények igazolása, informatikai biztonság;": [
+      "fraud and spam prevention, documented communication, verifying business needs, IT security;",
+      "Betrugs- und Spamprävention, dokumentierte Kommunikation, Nachweis geschäftlicher Anforderungen und IT-Sicherheit;"
+    ],
+    "jogi kötelezettség:": [
+      "legal obligation:",
+      "rechtliche Verpflichtung:"
+    ],
+    "ha később szerződés, számla vagy számviteli dokumentáció jön létre.": [
+      "if a contract, invoice or accounting documentation is subsequently created.",
+      "wenn später ein Vertrag, eine Rechnung oder Buchhaltungsunterlagen erstellt werden."
+    ],
+    "Az űrlap technikai feldolgozása Google Workspace környezetben történik. A beküldés Google Apps Script webalkalmazáson keresztül érkezik, az adatok e-mail értesítésként az": [
+      "The form is technically processed in Google Workspace. Submissions are handled by a Google Apps Script web application; the data may be sent as an email notification to",
+      "Die technische Verarbeitung des Formulars erfolgt in Google Workspace. Die Übermittlung läuft über eine Google-Apps-Script-Webanwendung; die Daten können per E-Mail-Benachrichtigung an"
+    ],
+    "címre továbbítódhatnak, és Google Sheets archívumban rögzülhetnek. Technikai közreműködő lehet: Google Apps Script, Google Sheets, Gmail / Google Workspace, valamint a weboldal tárhelyszolgáltatója / DNS-szolgáltatója. Marketinglista-építés, hirdetési célú továbbítás vagy automatikus remarketing az űrlap alapján nem történik.": [
+      "and recorded in a Google Sheets archive. Technical providers may include Google Apps Script, Google Sheets, Gmail / Google Workspace, and the website host or DNS provider. The form is not used to build marketing lists, forward data for advertising, or carry out automated remarketing.",
+      "weitergeleitet und in einem Google-Sheets-Archiv gespeichert werden. Als technische Dienstleister kommen Google Apps Script, Google Sheets, Gmail / Google Workspace sowie der Hosting- oder DNS-Anbieter der Website infrage. Das Formular wird nicht zum Aufbau von Marketinglisten, zur Weitergabe für Werbezwecke oder für automatisiertes Remarketing verwendet."
+    ],
+    "Ön jogosult hozzáférést, helyesbítést, törlést, korlátozást, adathordozhatóságot kérni, illetve tiltakozhat a jogos érdeken alapuló adatkezelés ellen. Kérését az": [
+      "You may request access, rectification, erasure, restriction and data portability, and object to processing based on legitimate interests. Send requests to",
+      "Sie können Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragbarkeit verlangen sowie der Verarbeitung auf Grundlage berechtigter Interessen widersprechen. Richten Sie Anfragen an"
+    ],
+    "címen jelezheti. Panasszal az osztrák Datenschutzbehörde felé fordulhat.": [
+      ". You may lodge a complaint with the Austrian Data Protection Authority.",
+      ". Beschwerden können Sie bei der österreichischen Datenschutzbehörde einreichen."
+    ],
+    "bejegyzett egyéni vállalkozás, e.U.": [
+      "registered sole proprietorship (e.U.)",
+      "eingetragenes Einzelunternehmen (e.U.)"
+    ],
+    "Wirtschaftskammer Wien / WKO. Alkalmazandó szakmai keretek: Gewerbeordnung és az érintett szakmai tevékenységekre vonatkozó osztrák szabályok.": [
+      "Vienna Economic Chamber / WKO. Applicable professional framework: the Austrian Trade Act (Gewerbeordnung) and Austrian rules for the relevant professional activities.",
+      "Wirtschaftskammer Wien / WKO. Anwendbarer Berufsrahmen: die Gewerbeordnung und die für die jeweiligen beruflichen Tätigkeiten geltenden österreichischen Vorschriften."
+    ],
+    "a vállalkozás az American Chamber of Commerce in Austria üzleti hálózatához kapcsolódó tagsági háttérrel rendelkezik. Nyilvános taglista:": [
+      "the business is connected to the business network of the American Chamber of Commerce in Austria through membership. Public member list:",
+      "Das Unternehmen ist über eine Mitgliedschaft mit dem Wirtschaftsnetzwerk der American Chamber of Commerce in Austria verbunden. Öffentliches Mitgliederverzeichnis:"
+    ],
+    ". Ez üzleti hálózati háttér, nem hatósági minősítés vagy eredménygarancia.": [
+      ". This is a business-network affiliation, not official accreditation or a guarantee of results.",
+      ". Dies ist eine Zugehörigkeit zu einem Wirtschaftsnetzwerk, keine behördliche Anerkennung oder Ergebnisgarantie."
+    ],
+    "stratégiai diagnosztikai űrlap digitális entitásépítés, deep search audit, DACH-piaci digitális bizalom, AI-érthetőség, márka- és reputációs stratégia témában.": [
+      "strategic diagnostic form covering digital entity development, deep-search audits, digital trust in the DACH market, AI comprehension, and brand and reputation strategy.",
+      "strategisches Diagnoseformular für den Aufbau digitaler Entitäten, Deep-Search-Audits, digitales Vertrauen im DACH-Markt, KI-Verständlichkeit sowie Marken- und Reputationsstrategie."
+    ],
+    "Felelősségi megjegyzés:": [
+      "Disclaimer:",
+      "Haftungshinweis:"
+    ],
+    "a szolgáltatás üzleti, stratégiai, kommunikációs és technológiai tanácsadási jellegű. Nem minősül jogi, adózási, pénzügyi, befektetési, biztosítási vagy hatósági tanácsadásnak. Google-, AI-, sajtó-, üzleti vagy cégérték-növekedési eredmény nem garantálható.": [
+      "the service provides business, strategic, communications and technology consultancy. It does not constitute legal, tax, financial, investment, insurance or regulatory advice. No outcomes for Google, AI, the press, the business or company-value growth can be guaranteed.",
+      "Die Leistung umfasst betriebswirtschaftliche, strategische, kommunikative und technologische Beratung. Sie stellt keine Rechts-, Steuer-, Finanz-, Anlage-, Versicherungs- oder Behördenberatung dar. Ergebnisse in Bezug auf Google, KI, Presse, Geschäftsentwicklung oder eine Steigerung des Unternehmenswerts können nicht garantiert werden."
+    ],
+    "Szerződő szolgáltató:": [
+      "Contracting provider:",
+      "Vertragspartner:"
+    ],
+    "Bánhalmi Norbert e.U. / Norbert Bánhalmi, Schwedenplatz 2, Laurenzerberg 5/I/8-9, 1010 Wien, Austria. E-mail: office@vipach.at. GISA: 36592951. EU adószám: ATU80445314.": [
+      "Bánhalmi Norbert e.U. / Norbert Bánhalmi, Schwedenplatz 2, Laurenzerberg 5/I/8-9, 1010 Wien, Austria. Email: office@vipach.at. GISA: 36592951. EU VAT ID: ATU80445314.",
+      "Bánhalmi Norbert e.U. / Norbert Bánhalmi, Schwedenplatz 2, Laurenzerberg 5/I/8-9, 1010 Wien, Austria. E-Mail: office@vipach.at. GISA: 36592951. EU-Umsatzsteuer-ID: ATU80445314."
+    ],
+    "Automatikus helyi mentés": [
+      "Automatic local draft saving",
+      "Automatische lokale Entwurfsspeicherung"
+    ],
+    "Digitális Stratégia, Deep Search és Entitásépítési Audit": [
+      "Digital strategy, deep search and digital entity audits",
+      "Digitale Strategie, Deep Search und Audits digitaler Entitäten"
+    ],
+    "Adatvédelmi Nyilatkozat": [
+      "Privacy notice",
+      "Datenschutzerklärung"
+    ],
+    "© 2026 Bánhalmi Norbert e.U. Minden jog fenntartva.": [
+      "© 2026 Bánhalmi Norbert e.U. All rights reserved.",
+      "© 2026 Bánhalmi Norbert e.U. Alle Rechte vorbehalten."
+    ],
+    "GDPR / DSG tájékoztatással | Google Workspace-alapú űrlapfeldolgozás": [
+      "GDPR / DSG privacy notice | Form processing via Google Workspace",
+      "DSGVO-/DSG-Datenschutzhinweise | Formularverarbeitung über Google Workspace"
+    ]
+  };
+  const remainingLabels = {
+    "Bevezetés": [
+      "Introduction",
+      "Einleitung"
+    ],
+    "A digitális entitásdiagnózis értéke röviden": [
+      "The value of a digital entity assessment in brief",
+      "Der Nutzen einer Diagnose digitaler Entitäten im Überblick"
+    ],
+    "Mit tartalmaz az audit pontosan": [
+      "What the audit covers in detail",
+      "Was das Audit im Detail umfasst"
+    ],
+    "Űrlap kitöltési állapot": [
+      "Form completion status",
+      "Ausfüllstatus des Formulars"
+    ],
+    "Opcionális stratégiai tesztek": [
+      "Optional strategic tests",
+      "Optionale strategische Tests"
+    ],
+    "Díjazás, árajánlat és megvalósítási feltételek": [
+      "Fees, quotation and implementation terms",
+      "Honorar, Angebot und Umsetzungsbedingungen"
+    ],
+    "Folyamat áttekintése": [
+      "Process overview",
+      "Ablauf im Überblick"
+    ],
+    "Automatikus helyi mentés": [
+      "Automatic local draft saving",
+      "Automatische lokale Entwurfsspeicherung"
+    ]
+  };
   const idx = lang === 'de' ? 1 : 0;
   const norm = s => String(s || '').replace(/\s+/g,' ').trim();
   const t = n => {
     if (!n || n.nodeType !== Node.TEXT_NODE) return;
     const p = n.parentElement;
     if (!p || ['SCRIPT','STYLE','NOSCRIPT','TEXTAREA'].includes(p.tagName)) return;
-    const k = norm(n.nodeValue); const pair = L[k]; if (!pair) return;
+    const k = norm(n.nodeValue); const pair = remainingCopy[k] || L[k]; if (!pair) return;
     const raw=n.nodeValue; n.nodeValue=(raw.match(/^\s*/)?.[0]||'')+pair[idx]+(raw.match(/\s*$/)?.[0]||'');
   };
   const run = r => { const root=r||document.body; if(!root)return; if(root.nodeType===Node.TEXT_NODE){t(root);return;} const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const a=[]; while(w.nextNode())a.push(w.currentNode); a.forEach(t); };
-  const start=()=>{run(document.body);const o=new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')t(m.target);m.addedNodes.forEach(run);}));o.observe(document.body,{subtree:true,childList:true,characterData:true});};
+  const start=()=>{
+    run(document.body);
+    for (const el of document.querySelectorAll('[aria-label]')) {
+      const pair = remainingLabels[el.getAttribute('aria-label')];
+      if (pair) el.setAttribute('aria-label', pair[idx]);
+    }
+    const o=new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')t(m.target);m.addedNodes.forEach(run);}));o.observe(document.body,{subtree:true,childList:true,characterData:true});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

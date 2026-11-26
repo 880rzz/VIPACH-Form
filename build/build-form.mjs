@@ -69,7 +69,7 @@ const scripts = [
   'vipach-i18n-dynamic.js'
 ];
 
-const ASSET_VERSION = '20261126-3';
+const ASSET_VERSION = '20261126-4';
 const languageBootstrap = (lang) => `<script data-vipach-language="${lang}">(function(){try{var u=new URL(location.href);u.searchParams.set('lang','${lang}');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}})();</script>`;
 const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}?v=${ASSET_VERSION}" defer></script>`).join('\n');
 
