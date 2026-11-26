@@ -175,10 +175,6 @@
   };
 
   const legacyExact = new Map([
-    ['A böngésző helyi tárhelye nem elérhető, ezért az automatikus mentés nem aktív. Kapcsolja ki a privát módot vagy engedélyezze az oldaladatokat.', 'runtime.autosave.unavailable'],
-    ['Automatikus mentés aktív ebben a böngészőben. A kitöltés újraindítás után is visszatölthető.', 'runtime.autosave.active'],
-    ['A korábbi helyi mentés sérült volt, ezért törölve lett. Az automatikus mentés újraindult.', 'runtime.autosave.corrupt'],
-    ['A helyi mentés nem sikerült. A böngésző tárhelye lehet, hogy megtelt vagy tiltva van.', 'runtime.autosave.failed'],
     ['Kezdje az alapadatokkal. A kitöltési állapot most 0%, mert az űrlap még tiszta lappal indul.', 'runtime.progress.zero'],
     ['Kezdje az alapadatokkal és az audit fókuszával. A többi blokk zárva marad, hogy ne legyen ijesztő a folyamat.', 'runtime.progress.low'],
     ['Jó úton halad. A legértékesebb válaszok általában ott születnek, ahol a múlt, a jelen és a cél végre egy mondatba kerül.', 'runtime.progress.mid'],
@@ -194,8 +190,6 @@
 
   const legacyPatterns = [
     { re: /^(\d+)% kész$/, key: 'runtime.progress.percent', value: m => m[1] },
-    { re: /^Automatikusan mentve:\s*(.+)$/, key: 'runtime.autosave.saved', value: m => m[1] },
-    { re: /^Korábbi helyi mentés visszatöltve:\s*(.+)\. A mezők újraindítás után is megmaradtak\.$/, key: 'runtime.autosave.restored', value: m => m[1] }
   ];
 
   const productionExact = {
@@ -207,10 +201,6 @@
       en: 'strategic diagnostic form',
       de: 'strategisches Diagnoseformular'
     },
-    'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek.': {
-      en: 'If the computer or browser is restarted, previously completed fields can be restored for up to 7 days when the questionnaire is reopened.',
-      de: 'Nach einem Neustart des Computers oder Browsers können zuvor ausgefüllte Felder beim erneuten Öffnen des Fragebogens bis zu 7 Tage lang wiederhergestellt werden.'
-    }
   };
 
   // Editorial Hungarian source strings not managed by the keyed app runtime.
@@ -407,10 +397,6 @@
     "Az alábbi adatok az esetleges későbbi szerződéskötéshez, díjbekérőhöz vagy számlázáshoz lehetnek szükségesek. Szigorú adatminimalizálási okból ebben az auditindítási űrlapban nem kötelezők; ha később megrendelés indul, külön pontosításra kerülhetnek. A jelen felmérés csak előzetes írásos visszaigazolás esetén díjmentes; ha később megvalósítási munka indul, ezek az adatok segíthetnek a pontos adminisztrációban.": {
       "en": "These details may be needed for a later contract, payment request or invoice. To minimise data collection, they are optional at this stage and can be confirmed separately if you decide to order. This initial assessment is free only if confirmed in writing beforehand. If implementation follows, these details can help us handle the paperwork correctly.",
       "de": "Diese Angaben können später für einen Vertrag, eine Zahlungsaufforderung oder eine Rechnung erforderlich sein. Zur Datenminimierung sind sie in diesem Formular freiwillig und können bei einer späteren Beauftragung gesondert geklärt werden. Diese erste Erhebung ist nur bei vorheriger schriftlicher Bestätigung kostenfrei. Bei einer späteren Umsetzung können die Angaben die korrekte Abwicklung erleichtern."
-    },
-    "Az űrlap a válaszokat ebben a böngészőben automatikusan menti. Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek. Megosztott vagy céges gépen a beküldés után használja a „Helyi mentés törlése” gombot.": {
-      "en": "Your answers are saved automatically in this browser. If you restart the device or browser, you can reopen the form and restore your answers for up to 7 days. On a shared or work device, choose “Clear local save” after submitting.",
-      "de": "Ihre Antworten werden automatisch in diesem Browser gespeichert. Nach einem Neustart des Geräts oder Browsers können Sie das Formular erneut öffnen und Ihre Antworten bis zu 7 Tage lang wiederherstellen. Wählen Sie auf einem gemeinsam genutzten Gerät oder Firmenrechner nach dem Absenden „Lokale Speicherung löschen“."
     },
     "Beküldés után az űrlap zárolja a gombot, hogy ne menjen el véletlenül kétszer. Egy stratégiai auditból egy is elég — abból viszont legyen nagyon jó.": {
       "en": "After submission, the button is disabled so you cannot send the same form twice.",

@@ -19,44 +19,9 @@ const oldResearchConsent = 'Tudomásul veszem, hogy az előzetes elemzés nyilv�
 const newResearchConsent = 'Tudomásul veszem, hogy az audit és stratégiai elemzés elkészítése során az általam megadott adatok és információk – szükség esetén részben vagy egészben – LLM-alapú vagy Deep Research jellegű kutatási és elemzési folyamatba kerülhetnek. Ez nem minden esetben történik automatikusan, és kizárólag a megbízás teljesítésének célját szolgálja; az ilyen eszközök nem önálló döntéshozók.';
 
 html = html
-  .replace(
-    'Jelszóval védett VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap form.vipach.at domainen.',
-    'VIPACH for Business stratégiai diagnózis és digitális entitás audit űrlap a form.vipach.at domainen.'
-  )
-  .replace(
-    'Az űrlap jelszóval védett, noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ.',
-    'Az űrlap noindex beállítású, Google Workspace / Apps Script / Google Sheets technikai feldolgozással működik, és helyi böngészős automatikus mentést használ.'
-  )
-  .replace(
-    'Ez az űrlap nem nyilvános marketingfelület, hanem jelszóval védett stratégiai diagnosztikai eszköz.',
-    'Ez az űrlap nem nyilvános marketingfelület, hanem stratégiai diagnosztikai eszköz.'
-  )
-  .replace(
-    '<strong>Blattlinie / oldal célja:</strong> jelszóval védett stratégiai diagnosztikai űrlap',
-    '<strong>Blattlinie / oldal célja:</strong> stratégiai diagnosztikai űrlap'
-  )
-  .replace(
-    'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása és a jelszó megadása után a korábban kitöltött mezők visszatöltődnek.',
-    'Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek.'
-  )
   .replace(oldAiHeading, newLlmHeading)
   .replace(oldAiNotice, newLlmNotice)
-  .replace(oldResearchConsent, newResearchConsent)
-  .replace('<body class="locked">', '<body class="unlocked">')
-  .replace(/\s*<section class="password-gate" id="passwordGate"[\s\S]*?<\/section>\s*/, '\n')
-  .replace('<main id="protectedContent" hidden>', '<main id="protectedContent">')
-  .replace(
-    "if (sessionStorage.getItem(AUTH_KEY) === 'true') {",
-    "let sessionUnlocked = false;\n    try { sessionUnlocked = sessionStorage.getItem(AUTH_KEY) === 'true'; } catch (_) {}\n    if (sessionUnlocked) {"
-  )
-  .replace(
-    "sessionStorage.setItem(AUTH_KEY, 'true');",
-    "try { sessionStorage.setItem(AUTH_KEY, 'true'); } catch (_) {}"
-  )
-  .replaceAll(
-    'localStorage.removeItem(AUTOSAVE_KEY);',
-    "try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}"
-  );
+  .replace(oldResearchConsent, newResearchConsent);
 
 const scripts = [
   'analytics-consent.js',
@@ -69,22 +34,46 @@ const scripts = [
   'vipach-i18n-dynamic.js'
 ];
 
-const ASSET_VERSION = '20261126-4';
+const ASSET_VERSION = '20261126-5';
 const languageBootstrap = (lang) => `<script data-vipach-language="${lang}">(function(){try{var u=new URL(location.href);u.searchParams.set('lang','${lang}');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}})();</script>`;
 const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}?v=${ASSET_VERSION}" defer></script>`).join('\n');
 
 const formEntryCopy = {
   hu: {
+    privatecontextnote: "Ne írjon be jelszót, hozzáférési kódot, üzleti titkot vagy az audithoz nem szükséges személyes adatot.",
+    accessnotice: "Az űrlapot a link birtokában bárki megnyithatja. Megnyitásához nem kell bejelentkezni.",
+    draftnotice: "Az oldal nem menti a be nem küldött válaszokat. Kitöltés közben ne frissítse és ne zárja be a lapot.",
+    processing: "A beküldést Google Workspace, Apps Script és Google Sheets dolgozza fel. A részletes adatkezelési tájékoztatót lejjebb, az űrlapon találja.",
+    formpurpose: "Az űrlapot azoknak szánjuk, akik már kapcsolatba léptek velünk. A link birtokában azonban bárki megnyithatja. Célja a Digitális Entitás Audit és a Deep Search előkészítése, a kapcsolattartás és a pontosító kérdések, az auditdokumentum elkészítése, illetve az esetleges későbbi ajánlat előkészítése.",
+    retentionunsent: "Az oldal nem tárol piszkozatot, és a korábban ezen a böngészőn tárolt űrlappiszkozatokat megnyitáskor törli, ha a böngésző engedi. Megosztott eszközön távozás előtt törölje a válaszokat, és zárja be a lapot.",
+    analyticsheading: "11. Sütik és látogatottságmérés",
+    analyticsnotice: "Az űrlap nem használ Meta Pixelt vagy remarketingkódot. Az opcionális Google Analytics 4 (G-QKLWTP62ZJ) csak az Ön külön jóváhagyása után indul. Elutasításkor nem indul analitikai kérés és nem keletkezik analitikai süti. A döntés erre az oldalmegnyitásra szól, és az űrlap alatti beállításnál visszavonható. A mezők értékeit nem küldjük el az Analyticsnek.",
     purpose: 'Kapcsolatfelvétel utáni kérdőív. Az audit azt vizsgálja, mit értenek Önről vagy a vállalkozásáról a keresők és az AI-rendszerek.',
     start: 'Kezdés', context: 'Mit tartalmaz az audit?', guidance: 'Segítség a kitöltéshez',
     privacylabel: 'Adatvédelem a kitöltéskor', privacydetail: 'Milyen adatokat ne adjon meg?', privacysummary: 'Csak az audithoz szükséges adatokat adja meg. Különleges személyes adatokat ne írjon be, mások bizalmas adatait pedig csak jogosultsággal ossza meg.'
   },
   en: {
+    privatecontextnote: "Do not enter passwords, access codes, trade secrets or personal data that the audit does not need.",
+    accessnotice: "Anyone with the link can open this form. No sign-in is required.",
+    draftnotice: "This page does not save unsubmitted answers. Do not refresh or close the tab while filling it in.",
+    processing: "Google Workspace, Apps Script and Google Sheets process submissions. The full privacy notice is further down in the form.",
+    formpurpose: "This form is intended for people who have already contacted us. Anyone with the link can nevertheless open it. Its purpose is to prepare the Digital Entity Audit and Deep Search, communicate with you and clarify questions, prepare the audit report and, if relevant, prepare a subsequent proposal.",
+    retentionunsent: "This page does not store a draft. When opened, it removes older drafts from this browser if storage access is available. On a shared device, clear your answers and close the tab before leaving.",
+    analyticsheading: "11. Cookies and website analytics",
+    analyticsnotice: "This form uses neither Meta Pixel nor remarketing code. Optional Google Analytics 4 (G-QKLWTP62ZJ) does not start unless you give separate consent. If you decline, there are no analytics requests or analytics cookies. Your choice applies to this page view and can be withdrawn in the controls below the form. Form field values are not sent to Analytics.",
     purpose: 'This questionnaire follows your initial enquiry. The audit looks at what search engines and AI understand about you or your business.',
     start: 'Start', context: 'What does the audit cover?', guidance: 'Help with completing the form',
     privacylabel: 'Privacy while completing this form', privacydetail: 'Which information should I leave out?', privacysummary: 'Provide only what the audit needs. Do not enter sensitive personal data. Share someone else’s confidential information only if you are authorised to do so.'
   },
   de: {
+    privatecontextnote: "Geben Sie keine Passwörter, Zugangscodes, Geschäftsgeheimnisse oder für das Audit nicht erforderliche personenbezogene Daten an.",
+    accessnotice: "Alle Personen mit dem Link können dieses Formular öffnen. Eine Anmeldung ist nicht erforderlich.",
+    draftnotice: "Diese Seite speichert keine nicht abgesendeten Antworten. Laden Sie die Seite beim Ausfüllen nicht neu und schließen Sie den Tab nicht.",
+    processing: "Google Workspace, Apps Script und Google Sheets verarbeiten die abgesendeten Angaben. Die ausführlichen Datenschutzhinweise stehen weiter unten im Formular.",
+    formpurpose: "Dieses Formular ist für Personen gedacht, die bereits Kontakt mit uns aufgenommen haben. Es kann dennoch von allen Personen mit dem Link geöffnet werden. Es dient der Vorbereitung des Digital Entity Audits und von Deep Search, der Kommunikation und Klärung offener Fragen, der Erstellung des Auditberichts und gegebenenfalls der Vorbereitung eines späteren Angebots.",
+    retentionunsent: "Diese Seite speichert keinen Entwurf. Beim Öffnen löscht sie ältere Entwürfe aus diesem Browser, sofern der Speicherzugriff möglich ist. Löschen Sie Ihre Antworten auf einem gemeinsam genutzten Gerät und schließen Sie den Tab, bevor Sie das Gerät verlassen.",
+    analyticsheading: "11. Cookies und Besuchermessung",
+    analyticsnotice: "Dieses Formular verwendet weder Meta Pixel noch Remarketing-Code. Das optionale Google Analytics 4 (G-QKLWTP62ZJ) startet erst nach Ihrer gesonderten Einwilligung. Bei Ablehnung erfolgen keine Analyseanfragen und es werden keine Analyse-Cookies gesetzt. Ihre Wahl gilt für diesen Seitenaufruf und kann in den Einstellungen unterhalb des Formulars widerrufen werden. Die Feldwerte werden nicht an Analytics übermittelt.",
     purpose: 'Dieser Fragebogen ist für die Zeit nach dem Erstkontakt gedacht. Im Audit prüfen wir, wie Suchmaschinen und KI Sie oder Ihr Unternehmen einordnen.',
     start: 'Beginnen', context: 'Was umfasst das Audit?', guidance: 'Hilfe beim Ausfüllen',
     privacylabel: 'Datenschutz beim Ausfüllen', privacydetail: 'Welche Angaben soll ich weglassen?', privacysummary: 'Geben Sie nur an, was für das Audit notwendig ist. Geben Sie keine sensiblen personenbezogenen Daten ein und teilen Sie vertrauliche Angaben über andere nur, wenn Sie dazu berechtigt sind.'
@@ -187,8 +176,8 @@ const assertions = [
   [built.includes(`action="${endpoint}"`), 'Apps Script endpoint must remain unchanged'],
   [built.includes('<body class="unlocked">'), 'production form must render directly'],
   [built.includes('<main id="protectedContent">'), 'protected content must be directly visible'],
-  [!built.includes("if (sessionStorage.getItem(AUTH_KEY) === 'true')"), 'production startup must tolerate blocked sessionStorage'],
-  [built.includes('let sessionUnlocked = false;'), 'production startup storage guard must be present'],
+  [!built.includes('PASSWORD_HASH') && !built.includes('id="passwordGate"'), 'no misleading browser-side password gate'],
+  [built.includes('purgeRetiredDrafts') && !built.includes('localStorage.setItem(AUTOSAVE_KEY'), 'purge legacy keys without saving field values'],
   [scripts.every((file) => built.includes(`${file}?v=${ASSET_VERSION}`)), 'all multilingual scripts must be cache-busted'],
   [built.indexOf('vipach-i18n-keyed.js') < built.indexOf('vipach-i18n-fields.js'), 'keyed core must load before field-ID translations'],
   [built.indexOf('vipach-i18n-fields.js') < built.indexOf('vipach-i18n.js'), 'field-ID translations must load before legacy sentence translator'],

@@ -16,7 +16,6 @@
 
     const submitButton = document.getElementById('submitButton') || form.querySelector('button[type="submit"], input[type="submit"]');
     const formAlert = document.getElementById('formAlert');
-    const AUTOSAVE_KEY = 'vipach_entity_audit_draft_v35';
 
     const ensureHidden = (name, id) => {
       let field = form.querySelector(`input[name="${name}"]`);
@@ -94,19 +93,19 @@
       hu: {
         sending: 'KÜLDÉS FOLYAMATBAN...',
         processing: 'A beküldés feldolgozása akár 1–2 percig is eltarthat. Kérjük, ne zárja be és ne frissítse az oldalt.',
-        error: 'A beküldés technikai hibába ütközött. Az űrlap helyi mentése megmaradt; kérjük, próbálja újra.',
+        error: 'A beküldés technikai hibába ütközött. A válaszai a megnyitott lapon maradtak. Ne frissítse a lapot, hanem próbálja meg újra a beküldést.',
         button: 'AUDIT ELINDÍTÁSA'
       },
       en: {
         sending: 'SUBMITTING...',
         processing: 'Processing your submission may take up to 1–2 minutes. Please do not close or refresh this page.',
-        error: 'A technical error occurred while submitting the form. Your local draft is still saved; please try again.',
+        error: 'A technical error occurred while submitting the form. Your answers are still in this open tab. Please try submitting again without refreshing.',
         button: 'START AUDIT'
       },
       de: {
         sending: 'ÜBERMITTLUNG LÄUFT...',
         processing: 'Die Verarbeitung Ihrer Übermittlung kann bis zu 1–2 Minuten dauern. Bitte schließen oder aktualisieren Sie diese Seite nicht.',
-        error: 'Beim Absenden ist ein technischer Fehler aufgetreten. Ihre lokale Zwischenspeicherung bleibt erhalten; bitte versuchen Sie es erneut.',
+        error: 'Beim Absenden ist ein technischer Fehler aufgetreten. Ihre Antworten stehen noch im geöffneten Tab. Bitte senden Sie erneut, ohne die Seite neu zu laden.',
         button: 'AUDIT STARTEN'
       }
     }[lang];
@@ -186,7 +185,6 @@
     const redirectSuccess = candidateUrl => {
       if (submissionSettled) return;
       settle();
-      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (_) {}
       let destination = successUrl;
       try {
         if (candidateUrl) {
@@ -295,8 +293,9 @@
 
       activeSubmissionId = createSubmissionId();
       submissionIdField.value = activeSubmissionId;
-      sourceField.value = location.href;
-      clientPageField.value = location.href;
+      const sourcePage = location.origin + location.pathname;
+      sourceField.value = sourcePage;
+      clientPageField.value = sourcePage;
       timestampField.value = new Date().toISOString();
       languageField.value = lang;
       if (next) next.value = successUrl;

@@ -46,7 +46,7 @@ for (const language of ['hu','en','de']) {
 }
 
 keyed.includes('data-i18n-key') || keyed.includes('i18nKey') ? pass('stable i18n keys enabled') : fail('stable i18n keys not enabled');
-keyed.includes('runtime.autosave.active') && keyed.includes('runtime.validation.focus')
+keyed.includes('runtime.progress.zero') && keyed.includes('runtime.validation.focus')
   ? pass('runtime translations centralized in keyed dictionary')
   : fail('runtime keyed messages missing');
 keyed.includes('const format =') ? pass('parameterized keyed formatter enabled') : fail('keyed formatter missing');
@@ -123,3 +123,4 @@ formI18n.includes('page_language') ? pass('page_language submission metadata ena
 formI18n.includes("searchParams.set('lang', lang)") ? pass('return URL preserves language') : fail('return URL language preservation missing');
 
 if (!process.exitCode) console.log('\nVIPACH multilingual contract QA passed.');
+

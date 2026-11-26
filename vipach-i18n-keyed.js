@@ -113,15 +113,10 @@
     'form.billing.po.label': { hu: 'Megrendelésszám / PO szám', en: 'Purchase order / PO number', de: 'Bestellnummer / PO-Nummer' },
     'form.billing.reference.label': { hu: 'Számlán feltüntetendő referencia', en: 'Reference to appear on the invoice', de: 'Referenz auf der Rechnung' },
 
-    'button.clearDraft': { hu: 'HELYI MENTÉS TÖRLÉSE', en: 'CLEAR LOCAL DRAFT', de: 'LOKALEN ENTWURF LÖSCHEN' },
     'button.reset': { hu: 'ŰRLAP TÖRLÉSE', en: 'RESET FORM', de: 'FORMULAR ZURÜCKSETZEN' },
     'button.submit': { hu: 'AUDIT ELINDÍTÁSA', en: 'START AUDIT', de: 'AUDIT STARTEN' },
     'button.submitting': { hu: 'KÜLDÉS FOLYAMATBAN...', en: 'SUBMITTING...', de: 'WIRD GESENDET...' },
 
-    'runtime.autosave.unavailable': { hu: 'A böngésző helyi tárhelye nem elérhető, ezért az automatikus mentés nem aktív. Kapcsolja ki a privát módot vagy engedélyezze az oldaladatokat.', en: 'Local browser storage is unavailable, so autosave is not active. Disable private browsing or allow site data to use autosave.', de: 'Der lokale Browserspeicher ist nicht verfügbar; die automatische Speicherung ist daher nicht aktiv. Deaktivieren Sie den privaten Modus oder erlauben Sie Websitedaten.' },
-    'runtime.autosave.active': { hu: 'Automatikus mentés aktív ebben a böngészőben. A kitöltés újraindítás után is visszatölthető.', en: 'Autosave is active in this browser. Your entries can be restored after restarting the browser.', de: 'Die automatische Speicherung ist in diesem Browser aktiv. Ihre Eingaben können auch nach einem Neustart wiederhergestellt werden.' },
-    'runtime.autosave.corrupt': { hu: 'A korábbi helyi mentés sérült volt, ezért törölve lett. Az automatikus mentés újraindult.', en: 'The previous local draft was corrupted and has been removed. Autosave has restarted.', de: 'Der vorherige lokale Entwurf war beschädigt und wurde gelöscht. Die automatische Speicherung wurde neu gestartet.' },
-    'runtime.autosave.failed': { hu: 'A helyi mentés nem sikerült. A böngésző tárhelye lehet, hogy megtelt vagy tiltva van.', en: 'The local draft could not be saved. Browser storage may be full or blocked.', de: 'Der lokale Entwurf konnte nicht gespeichert werden. Der Browserspeicher ist möglicherweise voll oder blockiert.' },
     'runtime.progress.zero': { hu: 'Kezdje az alapadatokkal. A kitöltési állapot most 0%, mert az űrlap még tiszta lappal indul.', en: 'Start with the basic information. Completion is currently 0% because the form is still empty.', de: 'Beginnen Sie mit den Grunddaten. Der Ausfüllstatus liegt derzeit bei 0 %, da das Formular noch leer ist.' },
     'runtime.progress.low': { hu: 'Kezdje az alapadatokkal és az audit fókuszával. A többi blokk zárva marad, hogy ne legyen ijesztő a folyamat.', en: 'Start with the basic information and audit focus. The remaining sections stay collapsed to keep the process manageable.', de: 'Beginnen Sie mit den Grunddaten und dem Audit-Schwerpunkt. Die übrigen Bereiche bleiben zunächst geschlossen, damit der Prozess übersichtlich bleibt.' },
     'runtime.progress.mid': { hu: 'Jó úton halad. A legértékesebb válaszok általában ott születnek, ahol a múlt, a jelen és a cél végre egy mondatba kerül.', en: 'You are making good progress. The most valuable answers usually emerge where past, present and objective finally connect.', de: 'Sie kommen gut voran. Die wertvollsten Antworten entstehen meist dort, wo Vergangenheit, Gegenwart und Zielbild zusammenfinden.' },
@@ -134,8 +129,6 @@
     'runtime.validation.commercial': { hu: 'Kérjük, erősítse meg, hogy megértette: ez a felmérés 2 000 EUR szakmai értékű, de csak előzetes írásos visszaigazolás alapján díjmentes; az esetleges későbbi megvalósítás külön ajánlat alapján történik.', en: 'Please confirm that you understand: this assessment has a professional value of EUR 2,000 but is free of charge only with prior written confirmation; any subsequent implementation is subject to a separate proposal.', de: 'Bitte bestätigen Sie, dass Sie verstanden haben: Diese Analyse hat einen fachlichen Wert von 2.000 EUR, ist jedoch nur nach vorheriger schriftlicher Bestätigung kostenfrei; eine spätere Umsetzung erfolgt auf Basis eines separaten Angebots.' },
     'runtime.fields.none': { hu: 'Nincs megjeleníthető mező.', en: 'No fields to display.', de: 'Keine anzeigbaren Felder.' },
     'runtime.progress.percent': { hu: '{value}% kész', en: '{value}% complete', de: '{value} % abgeschlossen' },
-    'runtime.autosave.saved': { hu: 'Automatikusan mentve: {value}', en: 'Automatically saved: {value}', de: 'Automatisch gespeichert: {value}' },
-    'runtime.autosave.restored': { hu: 'Korábbi helyi mentés visszatöltve: {value}. A mezők újraindítás után is megmaradtak.', en: 'Previous local draft restored: {value}. Your entries remain available after restarting the browser.', de: 'Vorheriger lokaler Entwurf wiederhergestellt: {value}. Ihre Eingaben bleiben auch nach einem Neustart verfügbar.' }
   };
 
   const bindings = {
@@ -147,7 +140,7 @@
     billingEuVatId: 'form.billing.vat.label', purchaseOrderNumber: 'form.billing.po.label', billingReference: 'form.billing.reference.label'
   };
 
-  const buttonBindings = { clearDraftButton: 'button.clearDraft', resetButton: 'button.reset', submitButton: 'button.submit' };
+  const buttonBindings = { resetButton: 'button.reset', submitButton: 'button.submit' };
   const textKeys = Object.keys(messages).filter((key) => key.startsWith('shell.') || key.startsWith('section.') || key.startsWith('option.'));
 
   const get = (key, locale = lang) => messages[key]?.[locale] || messages[key]?.hu || key;
