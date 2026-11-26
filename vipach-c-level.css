@@ -89,3 +89,15 @@ main .section-title{border-block-start:1px solid rgba(29,29,31,.12);padding-bloc
 .form-entry-privacy-summary p{margin:.25rem 0 0;line-height:1.45!important}
 .form-entry-privacy-details>summary{cursor:pointer;min-block-size:36px;font-weight:650;color:#17283d}
 .form-entry-privacy-details[open]>div{margin-block:.6rem}
+
+/* Analytics is a separate, optional reading-order control after the form. */
+#vipach-analytics-consent[hidden]{display:none}
+#vipach-analytics-consent{position:static;max-inline-size:42rem;margin:2rem auto;padding:1rem 1.2rem;border:1px solid #d6d9de;border-radius:5px;background:#fff;color:#17283d}
+#vipach-analytics-consent h2{margin:0 0 .5rem;font-size:1.05rem;line-height:1.35;color:inherit}
+#vipach-analytics-consent p{margin:0 0 .75rem;font-size:.93rem;line-height:1.5;color:inherit}
+#vipach-analytics-consent .vipach-analytics-actions{display:flex;flex-wrap:wrap;align-items:stretch;gap:.55rem}
+#vipach-analytics-consent button{flex:0 0 auto;min-block-size:44px;padding:.5rem .75rem;border:1px solid #59677c;border-radius:5px;background:#fff;color:#17283d;font:inherit;font-size:.9rem;font-weight:600;letter-spacing:normal;text-transform:none;cursor:pointer}
+#vipach-analytics-consent button:hover{background:#f1f2f5}
+#vipach-analytics-consent button:focus-visible{outline:3px solid #455e87;outline-offset:3px}
+#vipach-analytics-consent .vipach-analytics-status{margin:.65rem 0 0}
+#vipach-analytics-consent .vipach-analytics-status:empty{margin:0}

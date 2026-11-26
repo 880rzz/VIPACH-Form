@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { localizeFormHtml } from './localize-form.mjs';
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -10,7 +11,7 @@ const pages = [
   { file: path.join(dist, 'de', 'index.html'), lang: 'de' }
 ];
 
-const designVersion = '20261126-c2';
+const designVersion = '20261126-c3';
 const headBlock = `
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=${designVersion}">
 <link rel="alternate icon" href="/favicon.svg?v=${designVersion}">
@@ -78,6 +79,7 @@ for (const page of pages) {
   if (!html.includes('data-vipach-parent-business="true"')) html = html.replace(/(<body\b[^>]*>)/i, `$1\n${parentBar(page.lang)}`);
   if (!html.includes('data-vipach-whatsapp="true"')) html = html.replace(/<\/body>/i, `${whatsappButton(page.lang)}\n</body>`);
   html = localizeFooterBusinessLink(html, page.lang);
+  html = await localizeFormHtml(html, page.lang, file => fs.readFileSync(path.join(dist, file), 'utf8'));
   fs.writeFileSync(page.file, html, 'utf8');
 }
 

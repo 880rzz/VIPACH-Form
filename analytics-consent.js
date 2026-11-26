@@ -1,64 +1,117 @@
-/* VIPACH GA4 – external tag loads only after explicit, page-scoped consent. */
-(function () {
-  "use strict";
-  var id = "G-QKLWTP62ZJ";
-  var lang = document.documentElement.lang.toLowerCase();
-  lang = lang.indexOf("de") === 0 ? "de" : lang.indexOf("en") === 0 ? "en" : "hu";
-  var copy = {
-    hu: ["Látogatottsági mérés", "Engedélyezed, hogy a VIPACH for Business Google Analytics segítségével mérje az oldal látogatottságát? A Google kód csak az engedélyed után töltődik be. A döntés az aktuális oldalmegnyitásra érvényes.", "Engedélyezem", "Nem kérem"],
-    en: ["Website analytics", "May VIPACH for Business use Google Analytics to measure visits to this page? The Google tag loads only after you agree. Your choice applies to this page view.", "Allow analytics", "No thanks"],
-    de: ["Besuchermessung", "Darf VIPACH for Business Google Analytics zur Messung der Seitenbesuche verwenden? Das Google-Tag wird erst nach Ihrer Zustimmung geladen. Die Auswahl gilt für diesen Seitenaufruf.", "Erlauben", "Ablehnen"]
-  }[lang];
-  var loaded = false;
+/* Form analytics: optional, disabled on each load, with in-flow withdrawal. */
+(() => {
+  'use strict';
+
+  const id = 'G-QKLWTP62ZJ';
+  const disable = 'ga-disable-' + id;
+  const cookiePrefix = 'vipach_form';
+  window[disable] = true;
+
+  const copy = {
+    hu: {
+      title: 'Opcionális látogatottságmérés',
+      description: 'A Google Analytics csak az Ön engedélyével indul. Az űrlap engedély nélkül is használható. Döntése erre az oldalmegnyitásra szól.',
+      allow: 'Engedélyezem', decline: 'Nem kérem', withdraw: 'Hozzájárulás visszavonása',
+      enabled: 'A látogatottságmérés be van kapcsolva.', disabled: 'A látogatottságmérés ki van kapcsolva.'
+    },
+    en: {
+      title: 'Optional website analytics',
+      description: 'Google Analytics only loads if you allow it. You can use the form without analytics. Your choice applies to this page view.',
+      allow: 'Allow analytics', decline: 'No thanks', withdraw: 'Withdraw consent',
+      enabled: 'Website analytics is on.', disabled: 'Website analytics is off.'
+    },
+    de: {
+      title: 'Optionale Besuchermessung',
+      description: 'Google Analytics lädt erst nach Ihrer Zustimmung. Das Formular funktioniert auch ohne Besuchermessung. Ihre Wahl gilt für diesen Seitenaufruf.',
+      allow: 'Erlauben', decline: 'Ablehnen', withdraw: 'Einwilligung widerrufen',
+      enabled: 'Die Besuchermessung ist aktiv.', disabled: 'Die Besuchermessung ist deaktiviert.'
+    }
+  }[document.documentElement.lang.toLowerCase().split('-')[0]];
+
+  let loaded = false;
+  let enabled = false;
+
   function start() {
+    enabled = true;
+    window[disable] = false;
     if (loaded) return;
     loaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
-    var referrer = "";
-    try { if (document.referrer) { var u = new URL(document.referrer); referrer = u.origin + u.pathname; } } catch (_) {}
-    window.gtag("js", new Date());
-    window.gtag("config", id, {
+
+    let referrer = '';
+    try {
+      if (document.referrer) {
+        const url = new URL(document.referrer);
+        referrer = url.origin + url.pathname;
+      }
+    } catch (_) {}
+
+    window.gtag('js', new Date());
+    window.gtag('config', id, {
       page_location: location.origin + location.pathname,
       page_referrer: referrer,
-      allow_google_signals: false
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      cookie_domain: location.hostname,
+      cookie_prefix: cookiePrefix,
+      cookie_path: '/'
     });
-    var tag = document.createElement("script");
+    const tag = document.createElement('script');
     tag.async = true;
-    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-    document.head.appendChild(tag);
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.append(tag);
   }
+
+  function stop() {
+    window[disable] = true;
+    if (!enabled) return;
+    enabled = false;
+    // Clear only this form's Analytics cookies, not drafts or other sites' cookies.
+    try {
+      for (const pair of document.cookie.split(';')) {
+        const name = pair.split('=')[0].trim();
+        if (!/^vipach_form_ga(?:_[A-Za-z0-9_]+)?$/.test(name)) continue;
+        const expiry = name + '=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+        document.cookie = expiry;
+        document.cookie = expiry + '; Domain=' + location.hostname;
+      }
+    } catch (_) {}
+  }
+
   function mount() {
-    if (document.getElementById("vipach-analytics-consent")) return;
-    var style = document.createElement("style");
-    style.textContent = "#vipach-analytics-consent{position:fixed;z-index:2147483646;left:16px;right:16px;bottom:16px;max-width:620px;margin:auto;padding:18px 20px;background:#fff;color:#15202e;border:1px solid #d6d8dd;border-radius:14px;box-shadow:0 12px 40px #0003;font:15px/1.5 system-ui,sans-serif}#vipach-analytics-consent p{margin:0 0 12px}#vipach-analytics-consent .vipach-actions{display:flex;gap:8px;flex-wrap:wrap}#vipach-analytics-consent button{font:inherit;padding:8px 14px;border:1px solid #687488;border-radius:8px;background:#fff;color:#15202e;cursor:pointer}#vipach-analytics-consent button.vipach-allow{background:#17283d;color:#fff;border-color:#17283d}#vipach-analytics-consent button:focus-visible{outline:3px solid #c9a227;outline-offset:2px}";
-    document.head.appendChild(style);
-    var box = document.createElement("div");
-    box.id = "vipach-analytics-consent";
-    box.setAttribute("role", "region");
-    box.setAttribute("aria-label", copy[0]);
-    var message = document.createElement("p");
-    var strong = document.createElement("strong");
-    strong.textContent = copy[0] + ". ";
-    message.appendChild(strong);
-    message.appendChild(document.createTextNode(copy[1]));
-    var actions = document.createElement("div");
-    actions.className = "vipach-actions";
-    var allow = document.createElement("button");
-    allow.type = "button";
-    allow.className = "vipach-allow";
-    allow.textContent = copy[2];
-    allow.addEventListener("click", function () { start(); box.remove(); });
-    var deny = document.createElement("button");
-    deny.type = "button";
-    deny.textContent = copy[3];
-    deny.addEventListener("click", function () { box.remove(); });
-    actions.appendChild(allow);
-    actions.appendChild(deny);
-    box.appendChild(message);
-    box.appendChild(actions);
-    document.body.appendChild(box);
+    const box = document.getElementById('vipach-analytics-consent');
+    if (!copy || !box || box.childElementCount) return;
+
+    const heading = document.createElement('h2');
+    heading.id = 'vipach-analytics-heading';
+    heading.textContent = copy.title;
+    box.setAttribute('aria-labelledby', heading.id);
+    const description = document.createElement('p');
+    description.textContent = copy.description;
+
+    const actions = document.createElement('div');
+    actions.className = 'vipach-analytics-actions';
+    const allow = document.createElement('button');
+    allow.type = 'button';
+    allow.textContent = copy.allow;
+    const deny = document.createElement('button');
+    deny.type = 'button';
+    deny.textContent = copy.decline;
+    const state = document.createElement('p');
+    state.setAttribute('role', 'status');
+    state.className = 'vipach-analytics-status';
+
+    function renderChoice() {
+      deny.textContent = enabled ? copy.withdraw : copy.decline;
+      state.textContent = enabled ? copy.enabled : copy.disabled;
+    }
+    allow.addEventListener('click', () => { start(); renderChoice(); });
+    deny.addEventListener('click', () => { stop(); renderChoice(); });
+    actions.append(allow, deny);
+    box.append(heading, description, actions, state);
+    box.hidden = false;
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
   else mount();
 })();

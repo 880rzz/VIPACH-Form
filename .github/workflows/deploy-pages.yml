@@ -22,6 +22,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install pinned build dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build static production form
         run: node build/build-form.mjs
       - name: Apply C-level visual system
@@ -30,6 +32,8 @@ jobs:
         run: node qa/i18n-contract-check.mjs
       - name: Run residual translation coverage QA
         run: node qa/i18n-coverage-check.mjs
+      - name: Verify static language delivery and optional analytics
+        run: node qa/consent-and-static-language-check.mjs
       - name: Verify JavaScript syntax
         run: |
           set -euo pipefail
