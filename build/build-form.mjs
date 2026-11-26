@@ -69,12 +69,33 @@ const scripts = [
   'vipach-i18n-dynamic.js'
 ];
 
-const ASSET_VERSION = '20261126-2';
+const ASSET_VERSION = '20261126-3';
 const languageBootstrap = (lang) => `<script data-vipach-language="${lang}">(function(){try{var u=new URL(location.href);u.searchParams.set('lang','${lang}');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}})();</script>`;
 const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}?v=${ASSET_VERSION}" defer></script>`).join('\n');
 
+const formEntryCopy = {
+  hu: {
+    purpose: 'Kapcsolatfelvétel utáni kérdőív. Az audit azt vizsgálja, mit értenek Önről vagy a vállalkozásáról a keresők és az AI-rendszerek.',
+    start: 'Kezdés', context: 'Mit tartalmaz az audit?', guidance: 'Segítség a kitöltéshez',
+    privacylabel: 'Adatvédelem a kitöltéskor', privacydetail: 'Milyen adatokat ne adjon meg?', privacysummary: 'Csak az audithoz szükséges adatokat adja meg. Különleges személyes adatokat ne írjon be, mások bizalmas adatait pedig csak jogosultsággal ossza meg.'
+  },
+  en: {
+    purpose: 'This questionnaire follows your initial enquiry. The audit looks at what search engines and AI understand about you or your business.',
+    start: 'Start', context: 'What does the audit cover?', guidance: 'Help with completing the form',
+    privacylabel: 'Privacy while completing this form', privacydetail: 'Which information should I leave out?', privacysummary: 'Provide only what the audit needs. Do not enter sensitive personal data. Share someone else’s confidential information only if you are authorised to do so.'
+  },
+  de: {
+    purpose: 'Dieser Fragebogen ist für die Zeit nach dem Erstkontakt gedacht. Im Audit prüfen wir, wie Suchmaschinen und KI Sie oder Ihr Unternehmen einordnen.',
+    start: 'Beginnen', context: 'Was umfasst das Audit?', guidance: 'Hilfe beim Ausfüllen',
+    privacylabel: 'Datenschutz beim Ausfüllen', privacydetail: 'Welche Angaben soll ich weglassen?', privacysummary: 'Geben Sie nur an, was für das Audit notwendig ist. Geben Sie keine sensiblen personenbezogenen Daten ein und teilen Sie vertrauliche Angaben über andere nur, wenn Sie dazu berechtigt sind.'
+  }
+};
 const withLanguage = (baseHtml, lang, prefix) => {
   let page = baseHtml.replace(/<html\s+lang="[^"]*"/, `<html lang="${lang}"`);
+  page = page.replace(/( data-entry-copy="([a-z]+)">)[^<]*/g, (full, prefix, key) => {
+    if (!Object.hasOwn(formEntryCopy[lang], key)) throw new Error('Unknown form entry string: ' + key);
+    return prefix + formEntryCopy[lang][key];
+  });
   page = page.replace('</head>', `${languageBootstrap(lang)}\n${scriptTags(prefix)}\n</head>`);
   return page;
 };

@@ -10,7 +10,7 @@ const pages = [
   { file: path.join(dist, 'de', 'index.html'), lang: 'de' }
 ];
 
-const designVersion = '20261126-c1';
+const designVersion = '20261126-c2';
 const headBlock = `
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=${designVersion}">
 <link rel="alternate icon" href="/favicon.svg?v=${designVersion}">
@@ -100,3 +100,4 @@ for (const page of pages) {
 }
 
 console.log('Applied VIPACH C-level design, localized Business header/footer links, WhatsApp contact button, vector icons, favicon and OG metadata.');
+
