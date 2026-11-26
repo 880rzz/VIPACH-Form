@@ -398,6 +398,124 @@
     }
   }));
 
+  // Supporting explanations in form sections and optional accordions.
+  for (const [source, copy] of Object.entries({
+    "Az alábbi hozzájárulások szükségesek az audit elkészítéséhez, a kapcsolattartáshoz és az adatok bizalmas kezeléséhez.": {
+      "en": "The following consents are needed to prepare the audit, contact you and handle your data confidentially.",
+      "de": "Die folgenden Einwilligungen sind erforderlich, um das Audit vorzubereiten, mit Ihnen in Kontakt zu bleiben und Ihre Daten vertraulich zu behandeln."
+    },
+    "Az alábbi adatok az esetleges későbbi szerződéskötéshez, díjbekérőhöz vagy számlázáshoz lehetnek szükségesek. Szigorú adatminimalizálási okból ebben az auditindítási űrlapban nem kötelezők; ha később megrendelés indul, külön pontosításra kerülhetnek. A jelen felmérés csak előzetes írásos visszaigazolás esetén díjmentes; ha később megvalósítási munka indul, ezek az adatok segíthetnek a pontos adminisztrációban.": {
+      "en": "These details may be needed for a later contract, payment request or invoice. To minimise data collection, they are optional at this stage and can be confirmed separately if you decide to order. This initial assessment is free only if confirmed in writing beforehand. If implementation follows, these details can help us handle the paperwork correctly.",
+      "de": "Diese Angaben können später für einen Vertrag, eine Zahlungsaufforderung oder eine Rechnung erforderlich sein. Zur Datenminimierung sind sie in diesem Formular freiwillig und können bei einer späteren Beauftragung gesondert geklärt werden. Diese erste Erhebung ist nur bei vorheriger schriftlicher Bestätigung kostenfrei. Bei einer späteren Umsetzung können die Angaben die korrekte Abwicklung erleichtern."
+    },
+    "Az űrlap a válaszokat ebben a böngészőben automatikusan menti. Ha a gép vagy a böngésző újraindul, a kérdőív újbóli megnyitása után a korábban kitöltött mezők legfeljebb 7 napig visszatöltődnek. Megosztott vagy céges gépen a beküldés után használja a „Helyi mentés törlése” gombot.": {
+      "en": "Your answers are saved automatically in this browser. If you restart the device or browser, you can reopen the form and restore your answers for up to 7 days. On a shared or work device, choose “Clear local save” after submitting.",
+      "de": "Ihre Antworten werden automatisch in diesem Browser gespeichert. Nach einem Neustart des Geräts oder Browsers können Sie das Formular erneut öffnen und Ihre Antworten bis zu 7 Tage lang wiederherstellen. Wählen Sie auf einem gemeinsam genutzten Gerät oder Firmenrechner nach dem Absenden „Lokale Speicherung löschen“."
+    },
+    "Beküldés után az űrlap zárolja a gombot, hogy ne menjen el véletlenül kétszer. Egy stratégiai auditból egy is elég — abból viszont legyen nagyon jó.": {
+      "en": "After submission, the button is disabled so you cannot send the same form twice.",
+      "de": "Nach dem Absenden wird die Schaltfläche deaktiviert, damit das Formular nicht versehentlich zweimal gesendet wird."
+    },
+    "Ez jelzi, hogy csak a nyilvános jelenlétet vizsgáljuk, vagy a történeti, reputációs, támadhatósági és versenytársi összefüggéseket is.": {
+      "en": "This tells us whether to review only your public presence or also consider your history, reputation, risks and competitors.",
+      "de": "Damit legen Sie fest, ob wir nur Ihren öffentlichen Auftritt oder auch die Vorgeschichte, den Ruf, mögliche Risiken und das Wettbewerbsumfeld untersuchen."
+    },
+    "hozzájárulás:": {
+      "en": "Consent:",
+      "de": "Einwilligung:"
+    },
+    "önkéntesen megadott kiegészítő információk, opcionális háttéranyagok és kommunikációs hozzájárulások;": {
+      "en": "additional information provided voluntarily, optional background materials and communications consents;",
+      "de": "freiwillig bereitgestellte Zusatzinformationen, optionale Hintergrundunterlagen und Einwilligungen zur Kommunikation;"
+    },
+    "A szakmai tanácsadási audit esetleges későbbi megrendeléséhez és számlázásához pontos számlázási adatok lehetnek szükségesek. Az EU-s adószám külön mezőben szerepel, mert osztrák szolgáltatóval kötött B2B megbízásnál ez az adózási és számlázási besorolás egyik fontos adata.": {
+      "en": "If you later order a consulting audit, we may need accurate billing details to invoice you. The EU VAT number has a separate field because it can affect tax and invoicing treatment when an Austrian provider works with a business.",
+      "de": "Wenn Sie später ein Beratungsaudit beauftragen, können für die Rechnung genaue Rechnungsdaten erforderlich sein. Für die EU-Umsatzsteuer-Identifikationsnummer gibt es ein eigenes Feld, weil sie bei B2B-Aufträgen an einen österreichischen Anbieter für die steuerliche Einordnung und Rechnungsstellung relevant ist."
+    },
+    "A megrendelő tudomásul veszi, hogy a beküldött űrlap a 96 órás digitális entitásdiagnózis és deep search stratégiai anyag előkészítéséhez szükséges adatokat tartalmazza. A díj adózási kezelése, az esetleges ÁFA/VAT vagy fordított adózási besorolás a megadott számlázási adatok, a megrendelő státusza és az alkalmazandó jogszabályok alapján kerül meghatározásra.": {
+      "en": "The client acknowledges that the submitted form contains the information needed to prepare the 96-hour digital identity assessment and the strategy based on in-depth research. Tax treatment of the fee, including any VAT or reverse charge, depends on the billing information provided, the client’s status and applicable law.",
+      "de": "Der Auftraggeber nimmt zur Kenntnis, dass das übermittelte Formular die Angaben enthält, die wir für die digitale Standortbestimmung innerhalb von 96 Stunden und die darauf aufbauende Strategie samt vertiefter Recherche benötigen. Die steuerliche Behandlung des Honorars, einschließlich einer etwaigen Umsatzsteuer oder eines Übergangs der Steuerschuld, richtet sich nach den angegebenen Rechnungsdaten, dem Status des Auftraggebers und den geltenden Rechtsvorschriften."
+    },
+    "Ez a rész a valódi üzleti tétet tisztázza: milyen eredményt vár, mi skálázható, mi bizonyítható, és hol veszíthet pénzt a pontatlan digitális értelmezés. Nem kell minden kérdésre válaszolni:": {
+      "en": "This section asks what is at stake for the business: the result you expect, what can scale, what can be proven and where inaccurate information may cost you money. You do not need to answer every question:",
+      "de": "Hier geht es um das wirtschaftliche Ziel, die Skalierbarkeit, belastbare Nachweise und darum, wo falsche Angaben Geld kosten können. Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", amelyek a legjobban megmutatják a stratégiai lényeget.": {
+      "en": ", that best show what matters strategically.",
+      "de": ", die den strategischen Kern am besten erfassen."
+    },
+    "Ez a rész az első benyomás, a márkaélmény és az üzenet tisztaságát vizsgálja. Nem kötelező minden kérdésre válaszolni:": {
+      "en": "This section looks at first impressions, the brand experience and the clarity of the message. You do not need to answer every question:",
+      "de": "Hier geht es um den ersten Eindruck, das Markenerlebnis und die Verständlichkeit der Botschaft. Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", amelyek a legjobban megmutatják, mit kell egyszerűbbé, szebbé és egyértelműbbé tenni.": {
+      "en": ", that best show what could be simpler, more appealing and clearer.",
+      "de": ", an denen sich am besten zeigen lässt, was einfacher, ansprechender und klarer werden könnte."
+    },
+    "Ez a blokk azt vizsgálja, hogy a személy, cég vagy márka mögött van-e tartós érték, bizalom és nehezen lemásolható előny. Nem kötelező minden kérdésre válaszolni:": {
+      "en": "This section looks at lasting value, trust and advantages that are difficult to copy. You do not need to answer every question:",
+      "de": "Hier geht es um bleibenden Wert, Vertrauen und schwer kopierbare Vorteile. Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", amelyek legjobban megmutatják, miért értékes hosszú távon az entitás.": {
+      "en": ", that best show what creates lasting value.",
+      "de": ", die den langfristigen Wert am besten zeigen."
+    },
+    "Ez a blokk azt nézi, hogyan tud a márka terjedni, kapcsolódni és skálázódni. Nem kötelező minden kérdésre válaszolni:": {
+      "en": "This section looks at how the brand reaches people, builds relationships and grows. You do not need to answer every question:",
+      "de": "Hier geht es darum, wie die Marke Menschen erreicht, sich vernetzt und wächst. Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", ha szeretné, hogy az audit a hálózati hatást, közösségi bizonyítékokat és platformstratégiát is pontosabban lássa.": {
+      "en": ", if you want the audit to look more closely at network effects, community evidence and your platform strategy.",
+      "de": ", wenn das Audit Netzwerkeffekte, Nachweise aus der Community und Ihre Plattformstrategie genauer betrachten soll."
+    },
+    "Ez a blokk a márka mélyebb történetét keresi: azt, amit a piac ma még nem lát, de amitől a személy, cég vagy márka emlékezhetővé és hitelessé válhat. Nem kötelező minden kérdésre válaszolni:": {
+      "en": "This section looks for the less visible story that makes the person, company or brand memorable and credible. You do not need to answer every question:",
+      "de": "Hier suchen wir die Geschichte hinter der Marke: Was ist am Markt noch wenig sichtbar, könnte die Person, das Unternehmen oder die Marke aber unverwechselbar und glaubwürdig machen? Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", ha szeretné, hogy az audit ne csak technikai, hanem narratív és átalakulási szinten is pontosabb legyen.": {
+      "en": ", to give the audit more context about your story and how it has changed.",
+      "de": ", damit das Audit Ihre Geschichte und deren Entwicklung besser einordnen kann."
+    },
+    "Ez a blokk a vezetői hitelességet, a küldetést és a stratégia mögötti embereket vizsgálja. Nem kötelező minden kérdésre válaszolni:": {
+      "en": "This section looks at leadership credibility, the mission and the people behind the strategy. You do not need to answer every question:",
+      "de": "Hier geht es um glaubwürdige Führung, den Auftrag und die Menschen hinter der Strategie. Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", ha szeretné, hogy az audit a bizalom, döntési helyzet, kerekasztal és hosszú távú örökség szintjén is pontosabb legyen.": {
+      "en": ", to give the audit a clearer view of trust, how decisions are made, who is involved and what you want to leave behind.",
+      "de": ", damit das Audit Vertrauen, Entscheidungen, die Beteiligten und die langfristige Wirkung besser einordnen kann."
+    },
+    "Ez a rész a mély átalakulást vizsgálja: milyen tudás, tapasztalat, hiba, tanulság vagy rejtett erő alakítható át erősebb márkaidentitássá. Nem kötelező minden kérdésre válaszolni:": {
+      "en": "This section asks which skills, experiences, mistakes, lessons or overlooked strengths could give the brand a clearer identity. You do not need to answer every question:",
+      "de": "Hier geht es darum, welches Wissen, welche Erfahrungen, Fehler, Lehren oder unentdeckten Stärken der Marke ein klareres Profil geben können. Sie müssen nicht alle Fragen beantworten:"
+    },
+    ", ha szeretné, hogy az audit transzformációs szinten is pontosabb legyen.": {
+      "en": ", to help the audit understand how the brand could change.",
+      "de": ", damit das Audit die mögliche Veränderung besser einschätzen kann."
+    },
+    "Ez a rész azt vizsgálja, hogy a márka milyen emberi, etikai és társadalmi bizalmi alapra épül. Nem vallási blokk, hanem vezetői tisztasági teszt: hogyan lehet úgy növekedni, hogy közben a bizalom, felelősség és emberi méltóság is erősödjön.": {
+      "en": "This section asks what makes the brand trustworthy from a human, ethical and social perspective. It is not about religion. It looks at how leaders can grow a business while strengthening trust, responsibility and human dignity.",
+      "de": "Hier geht es darum, was die Marke menschlich, ethisch und gesellschaftlich vertrauenswürdig macht. Es geht nicht um Religion, sondern um die Frage, wie Wachstum mit mehr Vertrauen, Verantwortung und Respekt vor der Menschenwürde einhergehen kann."
+    },
+    ", ha szeretné, hogy az audit hosszú távú bizalmi szinten is pontosabb legyen.": {
+      "en": ", to help the audit assess long-term trust more precisely.",
+      "de": ", damit das Audit langfristiges Vertrauen besser einschätzen kann."
+    },
+    "válasszon ki legalább 3-at": {
+      "en": "choose at least three questions",
+      "de": "wählen Sie mindestens drei Fragen"
+    },
+    "válasszon ki legalább 2–3-at": {
+      "en": "choose at least two or three questions",
+      "de": "wählen Sie mindestens zwei bis drei Fragen"
+    },
+    "Válaszoljon legalább 2–3 kérdésre": {
+      "en": "Answer at least two or three questions",
+      "de": "Beantworten Sie mindestens zwei bis drei Fragen"
+    }
+  })) {
+    editorialSourceCopy.set(source, copy);
+  }
+
   const editorialExact = {
     en: new Map([
       ['What inner truth cannot be replaced by artificial marketing?', 'What inner truth cannot be replaced by inauthentic marketing?'],
@@ -475,7 +593,7 @@
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
 
     document.documentElement.dataset.i18nEditorialPolish = 'true';
-    document.documentElement.dataset.i18nEditorialPolishVersion = '3';
+    document.documentElement.dataset.i18nEditorialPolishVersion = '4';
     document.documentElement.dataset.typographyGuard = 'true';
     document.documentElement.dataset.typographyGuardVersion = '1';
     if (['en','de'].includes(lang)) document.documentElement.dataset.llmDeepResearchConsent = 'true';
