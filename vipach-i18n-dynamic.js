@@ -2,7 +2,9 @@
   'use strict';
 
   const params = new URLSearchParams(location.search);
-  let lang = (params.get('lang') || '').toLowerCase().split('-')[0];
+  const routeLocale = location.pathname.split('/').filter(Boolean)[0] || '';
+  const queryLocale = (params.get('lang') || '').toLowerCase().split('-')[0];
+  let lang = ['hu','en','de'].includes(queryLocale) ? queryLocale : routeLocale;
   if (!['hu','en','de'].includes(lang)) {
     try { lang = (localStorage.getItem('vipach_form_language_v1') || 'hu').toLowerCase().split('-')[0]; }
     catch (_) { lang = 'hu'; }
@@ -211,6 +213,191 @@
     }
   };
 
+  // Editorial Hungarian source strings not managed by the keyed app runtime.
+  // This catalogue is for explanatory copy only, never source form data or legal notices.
+  const editorialSourceCopy = new Map(Object.entries({
+    "Ez az űrlap azért készült, hogy feltérképezze egy cég, márka vagy személyes márka múltját, jelenét és jövőképét. A cél: az AI, a keresők, a magyar piac és a nemzetközi piac tisztán, pontosan és hitelesen értse, ki Ön, mit képvisel, és miért ajánlható.": {
+      "en": "This form records the past, present and goals of a company, brand or personal brand. The aim is to help search engines, AI and people in Hungary and abroad understand who you are, what you stand for and why they might recommend you.",
+      "de": "Dieses Formular erfasst die Geschichte, die aktuelle Situation und die Ziele Ihres Unternehmens oder Ihrer Marke. Suchmaschinen, KI und Menschen in Ungarn und im Ausland sollen klar erkennen können, wer Sie sind, wofür Sie stehen und warum man Sie empfehlen kann."
+    },
+    "Mi történik egy digitális entitásépítéskor?": {
+      "en": "What does building a digital identity involve?",
+      "de": "Was gehört zum Aufbau einer digitalen Identität?"
+    },
+    "A modern keresés már nem csak kulcsszavakat olvas. Az AI-rendszerek, a keresők, a partnerek és a leendő ügyfelek azt próbálják megérteni, hogy Ön vagy a cége pontosan kicsoda, milyen bizonyítékok támasztják alá a hitelességét, és milyen helyzetben ajánlható nyugodt szívvel.": {
+      "en": "Search is no longer just about keywords. Search engines, AI systems, partners and prospective clients want to know who you are, what supports your credibility and when they can confidently recommend you.",
+      "de": "Bei der Suche geht es längst nicht mehr nur um Stichwörter. Suchmaschinen, KI-Systeme, Partner und potenzielle Kunden möchten wissen, wer Sie sind, was Ihre Glaubwürdigkeit belegt und wann sie Sie guten Gewissens empfehlen können."
+    },
+    "96 órás digitális entitásdiagnózis": {
+      "en": "A digital identity assessment in 96 hours",
+      "de": "Digitale Standortbestimmung in 96 Stunden"
+    },
+    "Ez nem szépen becsomagolt általánosság, hanem döntési anyag: feltárja, hol erős az entitás, hol hiányos a jel, hol tévedhet az AI, és milyen sorrendben érdemes építkezni.": {
+      "en": "The report helps you decide what to do next. It identifies what is clear, what evidence is missing, where AI may get things wrong and what to tackle first.",
+      "de": "Der Bericht hilft Ihnen bei der nächsten Entscheidung: Was ist bereits klar, welche Nachweise fehlen, wo kann KI zu falschen Schlüssen kommen und womit sollten Sie beginnen?"
+    },
+    "A cél egyszerű: lássuk a valóságot, tisztítsuk a jelet, építsük fel az entitást.": {
+      "en": "The aim is simple: see where you stand, clarify the evidence and build a coherent digital identity.",
+      "de": "Das Ziel ist einfach: die Ausgangslage verstehen, Nachweise klar aufbereiten und eine stimmige digitale Identität aufbauen."
+    },
+    "Példatörténet: magyar cég külföldi piacra lép": {
+      "en": "Example: a Hungarian company enters a foreign market",
+      "de": "Beispiel: Ein ungarisches Unternehmen erschließt einen neuen Markt"
+    },
+    "Egy magyar gyártó, kereskedő vagy szolgáltató cég erős referenciákkal rendelkezik, de a piac és az AI csak mozaikdarabokat lát belőle: régi domain, félkész angol bemutatkozás, hiányzó bizonyítékok, pontatlan adatlapok. A cég értékes, csak a digitális térben még nem úgy néz ki, mint aki exportképes. Az entitásépítés célja, hogy a magyar és külföldi vevő is ugyanazt lássa: megbízható, ellenőrizhető, ajánlható szereplőt.": {
+      "en": "A Hungarian manufacturer, retailer or service provider has strong references, but prospective clients and AI see only fragments: an old domain, an incomplete English introduction, missing references and inaccurate listings. The company is ready to export, but its online presence does not show it. The aim is for buyers in Hungary and abroad to see the same credible, verifiable business.",
+      "de": "Ein ungarischer Hersteller, Händler oder Dienstleister hat überzeugende Referenzen. Potenzielle Kunden und KI sehen online aber nur Bruchstücke: eine alte Domain, eine lückenhafte englische Vorstellung, fehlende Nachweise und fehlerhafte Einträge. Das Unternehmen ist für den Export bereit, doch sein Online-Auftritt zeigt es noch nicht. Käufer in Ungarn und im Ausland sollen dasselbe glaubwürdige und überprüfbare Bild erhalten."
+    },
+    "Példatörténet: tulajdonosból személyes márka": {
+      "en": "Example: a business owner builds a personal brand",
+      "de": "Beispiel: Ein Unternehmer baut eine persönliche Marke auf"
+    },
+    "Egy tulajdonos vagy ügyvezető évek óta épít céget, kapcsolatokat és tudást, de az interneten csak halvány körvonalak látszanak róla. Az AI ilyenkor udvariasan bizonytalan: szakértő, tulajdonos, befektető, iparági arc vagy „valaki a LinkedInről”? Az entitásépítés célja, hogy a személy, a cég és a szakmai bizonyítékok végre egy irányba mutassanak.": {
+      "en": "A founder or managing director has spent years growing a company, building relationships and developing expertise, but little of that is clear online. Is the person an expert, an owner, an investor, an industry figure or simply someone on LinkedIn? The aim is to connect the person, the company and the evidence of their work.",
+      "de": "Ein Unternehmer oder Geschäftsführer hat über Jahre ein Unternehmen, Beziehungen und Fachwissen aufgebaut. Online ist davon wenig klar erkennbar. Ist die Person Experte, Eigentümer, Investor, eine bekannte Branchenstimme oder einfach jemand auf LinkedIn? Das Ziel ist, die Person, das Unternehmen und die Nachweise ihrer Arbeit nachvollziehbar zu verbinden."
+    },
+    "Mit kap az ügyfél 96 órán belül?": {
+      "en": "What will you receive within 96 hours?",
+      "de": "Was erhalten Sie innerhalb von 96 Stunden?"
+    },
+    "A legtöbb cég és személyes márka nem azért láthatatlan az AI számára, mert nincs értéke. Hanem azért, mert a digitális térben nincs elég tiszta, összekapcsolt és ellenőrizhető jel róla.": {
+      "en": "Businesses and personal brands are often hard for AI to find not because they lack value, but because the online evidence is fragmented, unclear or hard to verify.",
+      "de": "Viele Unternehmen und persönliche Marken sind für KI schwer zu finden. Das liegt meist nicht an einem Mangel an Leistung, sondern daran, dass die Nachweise online verstreut, unklar oder schwer zu überprüfen sind."
+    },
+    "Ez az audit nem véleményt ad. Feltárja a valóságot, kijelöli a gyenge pontokat, és megmutatja, milyen sorrendben kell felépíteni a személyes vagy céges entitást.": {
+      "en": "The audit shows what can be verified, where the gaps are and what to prioritise when building a clearer digital identity for yourself or your company.",
+      "de": "Das Audit zeigt, was sich belegen lässt, wo Lücken bestehen und welche Schritte beim Aufbau Ihrer digitalen Identität oder der Ihres Unternehmens Vorrang haben."
+    },
+    "Hogyan érdemes kitölteni?": {
+      "en": "How should I fill in the form?",
+      "de": "Wie füllen Sie das Formular am besten aus?"
+    },
+    "Nem kell marketingesnek, jogásznak vagy AI-kutatónak lenni hozzá. Őszinte, józan válaszok kellenek. Ami még bizonytalan, azt is érdemes leírni, mert a stratégia pont attól lesz jó, hogy nem díszletet építünk, hanem a valós helyzetből indulunk.": {
+      "en": "You do not need a background in marketing, law or AI research. Clear, honest answers are enough. If you are unsure about something, say so: the strategy starts with where things actually stand.",
+      "de": "Sie brauchen keine Vorkenntnisse in Marketing, Recht oder KI-Forschung. Klare, ehrliche Antworten genügen. Wenn etwas noch offen ist, schreiben Sie es dazu: Die Strategie geht von Ihrer tatsächlichen Ausgangslage aus."
+    },
+    "1. irány: tulajdonos, ügyvezető vagy személyes márka": {
+      "en": "1. Business owner, managing director or personal brand",
+      "de": "1. Unternehmer, Geschäftsführung oder persönliche Marke"
+    },
+    "Ez a rész azt vizsgálja, hogy a személy szakmai múltja, hitelessége, reputációja, szerepe és jövőképe mennyire érthető a magyar piacon, a külföldi piacon és az AI-rendszerek számára.": {
+      "en": "This part looks at how clearly your background, track record, current role and goals come across to people in Hungary and abroad, as well as to AI systems.",
+      "de": "Hier geht es darum, wie verständlich Ihr Werdegang, Ihre Glaubwürdigkeit, Ihre aktuelle Rolle und Ihre Ziele für Menschen in Ungarn und im Ausland sowie für KI-Systeme sind."
+    },
+    "2. irány: cég, márka vagy szervezet": {
+      "en": "2. Company, brand or organisation",
+      "de": "2. Unternehmen, Marke oder Organisation"
+    },
+    "Ez a rész azt mutatja meg, hogy a cég vagy márka múltja, jelenlegi működése, termékei, bizonyítékai és növekedési céljai hogyan tehetők itthon és külföldön is érthetővé, ellenőrizhetővé és ajánlhatóvá.": {
+      "en": "This part looks at how to make your company’s story, current work, products, track record and growth goals clear and verifiable at home and abroad.",
+      "de": "Hier geht es darum, wie sich die Geschichte, die aktuelle Tätigkeit, die Produkte, die Referenzen und die Wachstumsziele Ihres Unternehmens im In- und Ausland verständlich und überprüfbar darstellen lassen."
+    },
+    "0. Kapcsolattartási és auditindítási adatok": {
+      "en": "0. Contact details and audit setup",
+      "de": "0. Kontaktdaten und Vorbereitung des Audits"
+    },
+    "Ezek az adatok szükségesek ahhoz, hogy az auditot el tudjuk indítani, és a 96 órán belül elkészülő elemzést a megfelelő személynek küldjük el.": {
+      "en": "We use these details to start the audit and send the assessment, prepared within 96 hours, to the right person.",
+      "de": "Mit diesen Angaben starten wir das Audit und senden die innerhalb von 96 Stunden erstellte Analyse an die richtige Ansprechperson."
+    },
+    "Itt határozzuk meg, kinek és milyen céllal készül az elemzés. Ez segít eldönteni, hogy az audit inkább személyes márkaépítésre, cégépítésre, magyar piaci erősítésre és nemzetközi piacra lépésre vagy reputációs tisztításra fókuszáljon.": {
+      "en": "Tell us who the audit is for and what it should achieve. This helps us focus on a personal or company brand, strengthen your position in Hungary, prepare for international expansion or correct inaccurate information about you.",
+      "de": "Geben Sie an, für wen die Analyse gedacht ist und welches Ziel sie verfolgt. So können wir den Schwerpunkt auf Ihre persönliche Marke oder Ihr Unternehmen, den ungarischen Markt, den internationalen Markteintritt oder die Korrektur falscher Angaben legen."
+    },
+    "A. Tulajdonos / ügyvezető / személyes márka": {
+      "en": "A. Business owner, managing director or personal brand",
+      "de": "A. Unternehmer, Geschäftsführung oder persönliche Marke"
+    },
+    "Ez a blokk azt segít megérteni, hogy a személy múltja, szakmai hitelessége, jelenlegi szerepe és jövőképe milyen digitális entitássá építhető.": {
+      "en": "This section looks at the person’s background, credibility, current role and goals to identify how they can build a coherent digital identity.",
+      "de": "In diesem Abschnitt geht es um Werdegang, Glaubwürdigkeit, aktuelle Rolle und Ziele und darum, wie daraus eine stimmige digitale Identität entstehen kann."
+    },
+    "Az AI akkor tud valakit pontosan értelmezni, ha egyértelmű a neve, szerepe, szakmai területe, földrajzi kötődése és kapcsolata a céghez vagy márkához.": {
+      "en": "AI can distinguish a person more reliably when their name, role, area of expertise, geographic ties and relationship to the company or brand are clearly stated.",
+      "de": "KI kann eine Person verlässlicher zuordnen, wenn Name, Rolle, Fachgebiet, regionale Bezüge und die Verbindung zum Unternehmen oder zur Marke klar sind."
+    },
+    "A múlt nem csak életrajz. Az AI számára időrendi bizonyítékrendszer: hol tanult, mit épített, milyen nyilvános nyomok, sikerek, díjak, interjúk és régi információk kapcsolódnak Önhöz.": {
+      "en": "Think beyond your CV. Education, projects, public records, awards and interviews help AI put your work in the right order and context.",
+      "de": "Denken Sie über den Lebenslauf hinaus: Ausbildung, Projekte, öffentliche Einträge, Auszeichnungen und Interviews helfen KI, Ihren Werdegang zeitlich und inhaltlich einzuordnen."
+    },
+    "Ebben a részben azt nézzük, hogy ma mit lát a kereső, a piac és az AI. A cél feltárni, hol erős az entitás, hol hiányos, és hol van félreérthető vagy támadható pont.": {
+      "en": "We look at what search engines, clients and AI can see today: what is well supported, what is missing and what might be misunderstood.",
+      "de": "Wir prüfen, was Suchmaschinen, potenzielle Kunden und KI heute sehen: Was ist gut belegt, was fehlt und was könnte missverstanden werden?"
+    },
+    "Az entitásépítés nem csak azt rendezi, ami volt, hanem megtervezi, milyen szerepbe kell eljuttatni a személyt a következő 3–5 évben.": {
+      "en": "Building a digital identity means clarifying the past and deciding what role you want to be known for in the next three to five years.",
+      "de": "Beim Aufbau einer digitalen Identität geht es darum, die Vergangenheit einzuordnen und zu entscheiden, für welche Rolle Sie in den kommenden drei bis fünf Jahren bekannt sein möchten."
+    },
+    "B. Cég / márka / szervezet": {
+      "en": "B. Company, brand or organisation",
+      "de": "B. Unternehmen, Marke oder Organisation"
+    },
+    "Ez a blokk a cég vagy márka önálló digitális entitását vizsgálja: jogi azonosítás, történet, piac, termékek, bizonyítékok, reputáció, jövőkép és nemzetközi terjeszkedés.": {
+      "en": "This section looks at how the business is identified and understood online: legal identity, history, market, products, evidence, reputation, goals and international plans.",
+      "de": "Dieser Abschnitt beleuchtet, wie Ihr Unternehmen online zugeordnet und verstanden wird: Rechtsform, Geschichte, Markt, Produkte, Nachweise, Ruf, Ziele und internationale Pläne."
+    },
+    "A cég vagy márka akkor válik AI-kompatibilis entitássá, ha pontosan azonosítható: név, jogi forma, domain, piac, tulajdonosi háttér, szolgáltatás és földrajzi jelenlét alapján.": {
+      "en": "AI can identify a business more reliably when its name, legal form, domain, market, ownership, services and locations are clear.",
+      "de": "KI kann ein Unternehmen verlässlicher zuordnen, wenn Name, Rechtsform, Domain, Markt, Eigentumsverhältnisse, Leistungen und Standorte klar sind."
+    },
+    "A cégtörténet időrendje segít az AI-nak megérteni, hogy a vállalkozás hogyan jutott el a jelenlegi állapotáig. A régi nevek, domainváltások, profilok és piaci fordulatok anomáliákat is okozhatnak.": {
+      "en": "A timeline shows how your business reached its current position. Former names, domain changes, old profiles or changes in market focus can lead to conflicting information.",
+      "de": "Eine Zeitleiste zeigt, wie sich das Unternehmen entwickelt hat. Frühere Namen, Domainwechsel, alte Profile oder Änderungen der Marktausrichtung können zu widersprüchlichen Angaben führen."
+    },
+    "A jelenlegi állapot mutatja meg, miből él a cég, kiknek ad értéket, milyen bizonyítékai vannak, és mit kell az AI-nak pontosan ajánlani róla.": {
+      "en": "Describe how the business earns its revenue, who benefits from its work, what evidence supports it and when an AI recommendation would make sense.",
+      "de": "Beschreiben Sie, womit das Unternehmen Geld verdient, wem seine Arbeit nützt, welche Nachweise dafür vorliegen und wann eine Empfehlung durch KI sinnvoll wäre."
+    },
+    "A jövőkép megmutatja, milyen piacra, milyen pozícióba és milyen üzleti értékkel kell felépíteni a céges entitást. Ez lehet export, befektetői láthatóság, generációváltás vagy prémium márkapozíció.": {
+      "en": "Your goals define the market, position and business value your digital presence should support, whether you are planning exports, seeking investor visibility, preparing succession or building a premium brand.",
+      "de": "Ihre Ziele bestimmen, welche Märkte, welche Positionierung und welchen geschäftlichen Nutzen Ihr digitaler Auftritt unterstützen soll, etwa Export, Sichtbarkeit bei Investoren, Nachfolge oder eine Premiumpositionierung."
+    },
+    "C. Deep Search, támadhatóság és entitásépítési stratégia": {
+      "en": "C. In-depth research, risks and digital identity strategy",
+      "de": "C. Vertiefte Recherche, Risiken und Strategie für Ihre digitale Identität"
+    },
+    "Ez a rész a kutatás mélységét, a hozzáférhető forrásokat, a kockázatokat és a 6–18 hónapos építési program realitását méri fel.": {
+      "en": "This part assesses the available sources, the depth of research, potential risks and what is realistic for a 6–18 month programme.",
+      "de": "Hier prüfen wir die verfügbaren Quellen, die mögliche Recherchetiefe, die Risiken und was in einem Programm von 6 bis 18 Monaten realistisch ist."
+    },
+    "A 96 órás előzetes elemzés nyilvános forrásokból és az Ön által megadott információkból indul. Minél több hiteles forrás áll rendelkezésre, annál pontosabb lesz a stratégia. A jó input itt tényleg jó outputot jelent — ez nem csak AI-s közhely.": {
+      "en": "The initial 96-hour assessment uses public sources and the information you provide. Reliable sources help us produce a more precise strategy.",
+      "de": "Die erste Analyse innerhalb von 96 Stunden stützt sich auf öffentliche Quellen und Ihre Angaben. Je verlässlicher die Quellen, desto genauer kann die Strategie ausfallen."
+    },
+    "Az AI akkor téved, ha kevés, ellentmondásos vagy rosszul strukturált információból dolgozik. Itt azt mérjük fel, hol lehet félreértés, összekeverés, hiány vagy reputációs torzulás.": {
+      "en": "AI can make mistakes when information is sparse, contradictory or poorly structured. This section identifies gaps, possible mix-ups and information that could distort your reputation.",
+      "de": "Wenn Angaben fehlen, einander widersprechen oder schlecht strukturiert sind, kann KI zu falschen Schlüssen kommen. Hier suchen wir nach Lücken, Verwechslungen und Angaben, die Ihren Ruf verzerrt darstellen könnten."
+    },
+    "A teljes digitális entitásépítés általában 6–18 hónapos folyamat. A stratégia csak akkor működik, ha van döntési jogkör, együttműködés és némi türelem is — a digitális bizalmat nem lehet mikróban felmelegíteni.": {
+      "en": "Building a digital identity typically takes 6–18 months. The strategy needs clear decision-making, cooperation and time to develop trust.",
+      "de": "Der Aufbau einer digitalen Identität dauert in der Regel 6 bis 18 Monate. Damit die Strategie funktioniert, braucht es klare Entscheidungswege, Zusammenarbeit und Zeit, um Vertrauen aufzubauen."
+    },
+    "Opcionális stratégiai mélytesztek": {
+      "en": "Optional questions for a deeper strategic review",
+      "de": "Optionale Fragen zur strategischen Vertiefung"
+    },
+    "Az alábbi blokkok nem kötelezők. Akkor adnak kiemelt értéket, ha a cél nem csak láthatóság, hanem pontosabb üzleti pozicionálás, erősebb márkaélmény, hosszú távú bizalom, skálázhatóság és vezetői tisztaság. Válassza ki azokat a kérdéseket, amelyek valóban fontosak.": {
+      "en": "These sections are optional. Choose the questions that matter if you want to explore business positioning, brand experience, lasting trust, scalability or leadership priorities in more detail.",
+      "de": "Diese Abschnitte sind freiwillig. Wählen Sie die Fragen, die für Sie wichtig sind, wenn Sie Positionierung, Markenerlebnis, langfristiges Vertrauen, Skalierbarkeit oder Führungsprioritäten genauer untersuchen möchten."
+    },
+    "D. Kommunikáció, hozzájárulás és jogi nyilatkozatok": {
+      "en": "D. Communication, consent and legal notices",
+      "de": "D. Kommunikation, Einwilligung und rechtliche Hinweise"
+    },
+    "A beküldés után": {
+      "en": "After you submit the form,",
+      "de": "Nach dem Absenden zeigen wir Ihnen"
+    },
+    "96 órán belül": {
+      "en": "within 96 hours",
+      "de": "innerhalb von 96 Stunden"
+    },
+    "megmutatjuk, hogyan látja Önt, a cégét vagy a márkáját a digitális világ — és mit kell megépíteni ahhoz, hogy a keresők, partnerek és AI-rendszerek pontosabban, ellenőrizhetőbb forrásokból értsék.": {
+      "en": "we show you how you, your company or your brand appear online, and what to improve so search engines, partners and AI can find reliable information about you.",
+      "de": ", wie Sie, Ihr Unternehmen oder Ihre Marke online wahrgenommen werden. Sie erfahren auch, was sich verbessern lässt, damit Suchmaschinen, Partner und KI verlässliche Informationen über Sie finden."
+    }
+  }));
+
   const editorialExact = {
     en: new Map([
       ['What inner truth cannot be replaced by artificial marketing?', 'What inner truth cannot be replaced by inauthentic marketing?'],
@@ -236,8 +423,8 @@
     const trailing = value.match(/\s*$/)?.[0] || '';
     const clean = value.trim();
 
-    const production = productionExact[clean];
-    if (production?.[lang]) return leading + production[lang] + trailing;
+    const production = productionExact[clean] || editorialSourceCopy.get(clean.replace(/\u00a0/g, ' '));
+    if (production?.[lang]) return (production[lang].startsWith(',') ? '' : leading) + production[lang] + trailing;
 
     const polished = editorialExact[lang]?.get(clean);
     if (polished) return leading + polished + trailing;
@@ -288,7 +475,7 @@
     observer.observe(document.body, { subtree: true, childList: true, characterData: true });
 
     document.documentElement.dataset.i18nEditorialPolish = 'true';
-    document.documentElement.dataset.i18nEditorialPolishVersion = '2';
+    document.documentElement.dataset.i18nEditorialPolishVersion = '3';
     document.documentElement.dataset.typographyGuard = 'true';
     document.documentElement.dataset.typographyGuardVersion = '1';
     if (['en','de'].includes(lang)) document.documentElement.dataset.llmDeepResearchConsent = 'true';
