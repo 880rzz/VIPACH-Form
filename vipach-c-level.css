@@ -101,3 +101,16 @@ main .section-title{border-block-start:1px solid rgba(29,29,31,.12);padding-bloc
 #vipach-analytics-consent button:focus-visible{outline:3px solid #455e87;outline-offset:3px}
 #vipach-analytics-consent .vipach-analytics-status{margin:.65rem 0 0}
 #vipach-analytics-consent .vipach-analytics-status:empty{margin:0}
+
+/* Legal text must wrap inside the accordion instead of being clipped. */
+:is(.terms-body,.privacy-body), :is(.terms-body,.privacy-body) :is(h3,p,li,ul,ol,div,a,strong,span) {
+  min-inline-size:0;
+  hyphens:auto!important;
+  overflow-wrap:anywhere!important;
+}
+#formResetStatus { margin-block:0; }
+#formResetStatus:not(:empty) { margin-block-start:.6rem; }
+@media(max-width:420px) {
+  :is(.terms-body,.privacy-body) { padding-inline:clamp(.7rem,3vw,1rem); }
+  .terms-body .terms-meta { padding-inline:.7rem; }
+}

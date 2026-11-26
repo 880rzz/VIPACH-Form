@@ -34,6 +34,8 @@ jobs:
         run: node qa/i18n-coverage-check.mjs
       - name: Verify static language delivery and optional analytics
         run: node qa/consent-and-static-language-check.mjs
+      - name: Verify draft privacy and minimized submission provenance
+        run: node qa/draft-privacy-check.mjs
       - name: Verify JavaScript syntax
         run: |
           set -euo pipefail

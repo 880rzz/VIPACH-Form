@@ -4,7 +4,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 // Only trusted, local, display-only translation modules are run. Neither the
 // document scripts nor external assets, forms, trackers or runtime state run
 // in this offline DOM. Keep production's existing dynamic translation for
-// subsequently rendered validation and autosave status messages.
+// subsequently rendered validation and progress messages.
 const translationFiles = [
   'vipach-i18n-keyed.js', 'vipach-i18n-fields.js', 'vipach-i18n-extra.js',
   'vipach-i18n-legal.js', 'vipach-i18n.js', 'vipach-i18n-dynamic.js'
@@ -15,7 +15,7 @@ const contract = (document) => {
   const attributes = (el, names) => names.map((name) => el.getAttribute(name));
   return {
     forms: forms.map(form => ({
-      attributes: attributes(form, ['id','action','method','target','novalidate','accept-charset']),
+      attributes: attributes(form, ['id','action','method','target','novalidate','accept-charset','autocomplete']),
       fields: [...form.querySelectorAll('input,select,textarea,button')].map(el => ({
         tag: el.tagName,
         attributes: attributes(el, [

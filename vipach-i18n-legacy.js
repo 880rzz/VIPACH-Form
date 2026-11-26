@@ -262,7 +262,6 @@
 
     'KÉRDŐÍV BEKÜLDÉSE': { en: 'SUBMIT QUESTIONNAIRE', de: 'FRAGEBOGEN ABSENDEN' },
     'Beküldés': { en: 'Submit', de: 'Absenden' },
-    'Mentés törlése': { en: 'Clear saved draft', de: 'Gespeicherten Entwurf löschen' },
     'Visszaállítás': { en: 'Reset', de: 'Zurücksetzen' }
   };
 

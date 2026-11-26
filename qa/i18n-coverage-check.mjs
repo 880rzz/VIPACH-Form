@@ -12,7 +12,7 @@ const legal = read('vipach-i18n-legal.js');
 const legacy = read('vipach-i18n.js');
 const completion = read('vipach-i18n-completion.js');
 const dynamic = read('vipach-i18n-dynamic.js');
-const translationCorpus = [keyed, fields, fieldsTail, extra, legal, legacy, completion, dynamic]
+const translationCorpus = [keyed, fields, fieldsTail, extra, legal, legacy, completion, dynamic, read('build/build-form.mjs')]
   .join('\n')
   .replace(/\s+/g, ' ');
 
@@ -88,7 +88,6 @@ for (const id of ['consent_1','consent_2','consent_3','consent_4','consent_5','t
 const requiredProductionPolish = [
   'Ez az űrlap nem nyilvános marketingfelület, hanem stratégiai diagnosztikai eszköz.',
   'stratégiai diagnosztikai űrlap',
-  'legfeljebb 7 napig',
   'Umsetzbarkeit des Programms',
   'AI recommendation potential',
   'Welches konkrete Geschäftsergebnis erwarten Sie vom Aufbau Ihrer digitalen Entität?',
@@ -108,3 +107,4 @@ if (failures.length) {
 console.log(`PASS: ${checked} labels/helpers/legal-commercial/editorial items have HU/EN/DE translation ownership or verified fallback coverage.`);
 console.log('PASS: no critical consent/commercial field depends solely on sentence matching.');
 console.log('PASS: production-only source rewrites and final EN/DE editorial corrections are covered.');
+
