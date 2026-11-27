@@ -471,7 +471,7 @@
   };
 
   const M = {
-    'Verzió: Privacy-VIPACH-Form-2026-11-26.': ['Version: Privacy-VIPACH-Form-2026-11-26.','Version: Privacy-VIPACH-Form-2026-11-26.'],
+    'Verzió: Privacy-VIPACH-Form-2026-11-27.': ['Version: Privacy-VIPACH-Form-2026-11-27.','Version: Privacy-VIPACH-Form-2026-11-27.'],
     'kapcsolattartási adatok: név, e-mail, telefonszám, preferált nyelv;': ['contact data: name, email address, phone number, preferred language;','Kontaktdaten: Name, E-Mail-Adresse, Telefonnummer, bevorzugte Sprache;'],
     'céges és márkaadatok: cégnév, weboldal, nyilvános profilok, piac, célország, szakmai háttér;': ['company and brand data: company name, website, public profiles, market, target country, professional background;','Unternehmens- und Markendaten: Firmenname, Website, öffentliche Profile, Markt, Zielland, fachlicher Hintergrund;'],
     'stratégiai és reputációs válaszok: múlt, jelen, célok, kockázatok, ismert félreértések, tartalmi és piaci háttér;': ['strategic and reputational answers: history, current situation, objectives, risks, known misunderstandings, content and market background;','strategische und reputationsbezogene Antworten: Vergangenheit, Gegenwart, Ziele, Risiken, bekannte Missverständnisse, inhaltlicher und marktbezogener Hintergrund;'],

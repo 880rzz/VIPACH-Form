@@ -4,7 +4,11 @@ import { JSDOM } from 'jsdom';
 
 const source = fs.readFileSync('dist/analytics-consent.js', 'utf8');
 const disabled = 'ga-disable-G-QKLWTP62ZJ';
-const tag = 'script[src*="googletagmanager.com"]';
+const analyticsNetwork = /googletagmanager\.com|google-analytics\.com|doubleclick\.net|vipach-analytics-consent|vipach-analytics-actions/i;
+const cookieNames = ['vipach_form_ga', 'vipach_form_ga_QKLWTP62ZJ'];
+assert.doesNotMatch(source, analyticsNetwork);
+assert.doesNotMatch(source,/\b(fetch|sendBeacon|XMLHttpRequest|createElement|dataLayer|localStorage|sessionStorage)\b/);
+
 const robots = doc => [...doc.querySelectorAll('meta[name]')]
   .filter(el => /noindex|nofollow|nosnippet/i.test(el.content))
   .map(el => [el.name, el.content]);
@@ -18,10 +22,8 @@ for (const lang of ['hu','en','de']) {
     const { window } = dom;
     const { document } = window;
     const form = document.getElementById('assessmentForm');
-    const box = document.getElementById('vipach-analytics-consent');
-    assert.ok(form && box?.hidden);
-    assert.equal(form.nextElementSibling, box);
-    assert.ok(!form.contains(box));
+    assert.ok(form);
+    assert.doesNotMatch(document.documentElement.outerHTML, analyticsNetwork);
     assert.equal(document.documentElement.lang, lang === 'de' ? 'de-AT' : lang);
     assert.equal(document.querySelector('meta[name="robots"]').content, 'noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate');
     if (lang === 'hu') baseline = robots(document);
@@ -47,46 +49,49 @@ for (const lang of ['hu','en','de']) {
       assert.doesNotMatch(document.querySelector('.progress-shell').getAttribute('aria-label'), /Űrlap/i);
     }
 
-    assert.equal(document.querySelectorAll(tag).length, 0);
-    window.eval(source);
-    if (document.readyState === 'loading') {
-      await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+    assert.ok(document.querySelector('script[src$="analytics-consent.js?v=20261127-privacy"]'));
+    assert.match(document.querySelector('[data-entry-copy="analyticsnotice"]').textContent, {
+      hu:/nem használ Google Analytics/, en:/does not use Google Analytics/, de:/weder Google Analytics/
+    }[lang]);
+    for (const marker of cookieNames) {
+      document.cookie = marker + '=host; Path=/; Secure';
+      document.cookie = marker + '=domain; Path=/; Secure; Domain=form.vipach.at';
     }
-    const [allow, deny] = box.querySelectorAll('button');
-    const [allowText, denyText, withdrawText] = {
-      hu: ['Engedélyezem','Nem kérem','Hozzájárulás visszavonása'],
-      en: ['Allow analytics','No thanks','Withdraw consent'],
-      de: ['Erlauben','Ablehnen','Einwilligung widerrufen']
-    }[lang];
-    assert.equal(box.hidden, false);
-    assert.equal(allow.type, 'button');
-    assert.equal(deny.type, 'button');
-    assert.equal(allow.textContent, allowText);
-    assert.equal(deny.textContent, denyText);
+    document.cookie = cookieNames[0] + '=keep_parent; Path=/; Secure; Domain=vipach.at';
+    document.cookie = '_ga=keep_this_cookie; Path=/; Secure';
+    document.cookie = 'vipach_form_other=keep_form_functionality; Path=/; Secure';
+    window.eval(source);
     assert.equal(window[disabled], true);
-    assert.equal(document.querySelectorAll(tag).length, 0);
-    deny.click();
-    assert.equal(window[disabled], true);
-    assert.equal(document.querySelectorAll(tag).length, 0);
-    allow.click();
-    assert.equal(window[disabled], false);
-    assert.equal(document.querySelectorAll(tag).length, 1);
-    assert.equal(deny.textContent, withdrawText);
-    const config = Array.from(window.dataLayer[1])[2];
-    assert.equal(config.cookie_domain, 'form.vipach.at');
-    assert.equal(config.cookie_prefix, 'vipach_form');
-    assert.equal(config.page_location, 'https://form.vipach.at/' + lang + '/');
-    window.document.cookie = 'vipach_form_ga=offline_test; Path=/; Secure';
-    window.document.cookie = '_ga=keep_this_cookie; Path=/; Secure';
-    deny.click();
-    assert.equal(window[disabled], true);
-    assert.equal(deny.textContent, denyText);
-    assert.doesNotMatch(document.cookie, /vipach_form_ga/);
+    assert.equal(window.dataLayer, undefined);
+    assert.doesNotMatch(document.cookie, /=(?:host|domain)(?:;|$)/);
+    assert.match(document.cookie, /vipach_form_ga=keep_parent/);
     assert.match(document.cookie, /_ga=keep_this_cookie/);
-    assert.ok(box.isConnected && !box.hidden);
-    assert.equal(document.querySelectorAll(tag).length, 1);
+    assert.match(document.cookie, /vipach_form_other=keep_form_functionality/);
   } finally {
     dom.window.close();
   }
 }
-console.log('PASS: static HU/EN/DE delivery, unchanged noindex, explicit equal analytics controls and offline withdrawal.');
+const compiledCss = fs.readFileSync('dist/vipach-c-level.css', 'utf8');
+assert.doesNotMatch(compiledCss, analyticsNetwork);
+const rootPage = fs.readFileSync('dist/index.html','utf8');
+assert.doesNotMatch(rootPage, analyticsNetwork);
+assert.ok(rootPage.includes('src="./analytics-consent.js?v=20261127-privacy"'), 'neutral entry also busts the former tag URL');
+for (const f of fs.readdirSync('dist').filter(f=>f.endsWith('.js'))) {
+  assert.doesNotMatch(fs.readFileSync('dist/'+f,'utf8'), analyticsNetwork, 'no analytics loader in '+f);
+}
+for (const lang of ['hu','en','de']) for (const kind of ['privacy','success']) {
+  const auxiliary = fs.readFileSync(lang + '/' + kind + '/index.html','utf8');
+  assert.match(auxiliary, /analytics-consent\.js\?v=20261127-privacy/);
+  assert.doesNotMatch(auxiliary, analyticsNetwork);
+  assert.match(auxiliary, new RegExp('href="/' + lang + '/"'));
+  if (kind === 'privacy') assert.doesNotMatch(auxiliary,/G-QKLWTP62ZJ|Consent applies to the current page view|aktuellen Seitenaufruf|aktuális oldalmegnyitás/);
+}
+for (const url of ['https://vipach.at/','https://business.vipach.at/','http://form.vipach.at/']) {
+  const {window}=new JSDOM('', {url,runScripts:'outside-only'});
+  try {
+    Object.defineProperty(window.document,'cookie',{get(){throw new Error('read outside the Form host');},set(){throw new Error('write outside the Form host');}});
+    window.eval(source);
+    assert.equal(window[disabled],undefined);
+  } finally { window.close(); }
+}
+console.log('PASS: static HU/EN/DE delivery, unchanged noindex, no tracker or banner, narrowly scoped expiry, and versioned privacy/confirmation routes.');

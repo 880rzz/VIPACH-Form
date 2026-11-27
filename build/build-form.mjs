@@ -34,7 +34,7 @@ const scripts = [
   'vipach-i18n-dynamic.js'
 ];
 
-const ASSET_VERSION = '20261126-5';
+const ASSET_VERSION = '20261127-privacy';
 const languageBootstrap = (lang) => `<script data-vipach-language="${lang}">(function(){try{var u=new URL(location.href);u.searchParams.set('lang','${lang}');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(_){}})();</script>`;
 const scriptTags = (prefix = './') => scripts.map((file) => `<script src="${prefix}${file}?v=${ASSET_VERSION}" defer></script>`).join('\n');
 
@@ -47,7 +47,7 @@ const formEntryCopy = {
     formpurpose: "Az űrlapot azoknak szánjuk, akik már kapcsolatba léptek velünk. A link birtokában azonban bárki megnyithatja. Célja a Digitális Entitás Audit és a Deep Search előkészítése, a kapcsolattartás és a pontosító kérdések, az auditdokumentum elkészítése, illetve az esetleges későbbi ajánlat előkészítése.",
     retentionunsent: "Az oldal nem tárol piszkozatot, és a korábban ezen a böngészőn tárolt űrlappiszkozatokat megnyitáskor törli, ha a böngésző engedi. Megosztott eszközön távozás előtt törölje a válaszokat, és zárja be a lapot.",
     analyticsheading: "11. Sütik és látogatottságmérés",
-    analyticsnotice: "Az űrlap nem használ Meta Pixelt vagy remarketingkódot. Az opcionális Google Analytics 4 (G-QKLWTP62ZJ) csak az Ön külön jóváhagyása után indul. Elutasításkor nem indul analitikai kérés és nem keletkezik analitikai süti. A döntés erre az oldalmegnyitásra szól, és az űrlap alatti beállításnál visszavonható. A mezők értékeit nem küldjük el az Analyticsnek.",
+    analyticsnotice: "A kérdőív nem használ Google Analytics szolgáltatást, marketingkövetést vagy nem szükséges sütiket. A korábbi látogatottságméréshez tartozó két saját sütit helyben törli a böngészőből, külső kérés nélkül.",
     purpose: 'Kapcsolatfelvétel utáni kérdőív. Az audit azt vizsgálja, mit értenek Önről vagy a vállalkozásáról a keresők és az AI-rendszerek.',
     start: 'Kezdés', context: 'Mit tartalmaz az audit?', guidance: 'Segítség a kitöltéshez',
     privacylabel: 'Adatvédelem a kitöltéskor', privacydetail: 'Milyen adatokat ne adjon meg?', privacysummary: 'Csak az audithoz szükséges adatokat adja meg. Különleges személyes adatokat ne írjon be, mások bizalmas adatait pedig csak jogosultsággal ossza meg.'
@@ -60,7 +60,7 @@ const formEntryCopy = {
     formpurpose: "This form is intended for people who have already contacted us. Anyone with the link can nevertheless open it. Its purpose is to prepare the Digital Entity Audit and Deep Search, communicate with you and clarify questions, prepare the audit report and, if relevant, prepare a subsequent proposal.",
     retentionunsent: "This page does not store a draft. When opened, it removes older drafts from this browser if storage access is available. On a shared device, clear your answers and close the tab before leaving.",
     analyticsheading: "11. Cookies and website analytics",
-    analyticsnotice: "This form uses neither Meta Pixel nor remarketing code. Optional Google Analytics 4 (G-QKLWTP62ZJ) does not start unless you give separate consent. If you decline, there are no analytics requests or analytics cookies. Your choice applies to this page view and can be withdrawn in the controls below the form. Form field values are not sent to Analytics.",
+    analyticsnotice: "The questionnaire does not use Google Analytics, marketing trackers or optional cookies. It removes the two cookies from its former analytics setup locally in your browser, without contacting an external service.",
     purpose: 'This questionnaire follows your initial enquiry. The audit looks at what search engines and AI understand about you or your business.',
     start: 'Start', context: 'What does the audit cover?', guidance: 'Help with completing the form',
     privacylabel: 'Privacy while completing this form', privacydetail: 'Which information should I leave out?', privacysummary: 'Provide only what the audit needs. Do not enter sensitive personal data. Share someone else’s confidential information only if you are authorised to do so.'
@@ -73,7 +73,7 @@ const formEntryCopy = {
     formpurpose: "Dieses Formular ist für Personen gedacht, die bereits Kontakt mit uns aufgenommen haben. Es kann dennoch von allen Personen mit dem Link geöffnet werden. Es dient der Vorbereitung des Digital Entity Audits und von Deep Search, der Kommunikation und Klärung offener Fragen, der Erstellung des Auditberichts und gegebenenfalls der Vorbereitung eines späteren Angebots.",
     retentionunsent: "Diese Seite speichert keinen Entwurf. Beim Öffnen löscht sie ältere Entwürfe aus diesem Browser, sofern der Speicherzugriff möglich ist. Löschen Sie Ihre Antworten auf einem gemeinsam genutzten Gerät und schließen Sie den Tab, bevor Sie das Gerät verlassen.",
     analyticsheading: "11. Cookies und Besuchermessung",
-    analyticsnotice: "Dieses Formular verwendet weder Meta Pixel noch Remarketing-Code. Das optionale Google Analytics 4 (G-QKLWTP62ZJ) startet erst nach Ihrer gesonderten Einwilligung. Bei Ablehnung erfolgen keine Analyseanfragen und es werden keine Analyse-Cookies gesetzt. Ihre Wahl gilt für diesen Seitenaufruf und kann in den Einstellungen unterhalb des Formulars widerrufen werden. Die Feldwerte werden nicht an Analytics übermittelt.",
+    analyticsnotice: "Dieser Fragebogen verwendet weder Google Analytics noch Marketing-Tracker oder optionale Cookies. Die zwei Cookies des früheren Analysedienstes werden lokal im Browser gelöscht, ohne einen externen Dienst zu kontaktieren.",
     purpose: 'Dieser Fragebogen ist für die Zeit nach dem Erstkontakt gedacht. Im Audit prüfen wir, wie Suchmaschinen und KI Sie oder Ihr Unternehmen einordnen.',
     start: 'Beginnen', context: 'Was umfasst das Audit?', guidance: 'Hilfe beim Ausfüllen',
     privacylabel: 'Datenschutz beim Ausfüllen', privacydetail: 'Welche Angaben soll ich weglassen?', privacysummary: 'Geben Sie nur an, was für das Audit notwendig ist. Geben Sie keine sensiblen personenbezogenen Daten ein und teilen Sie vertrauliche Angaben über andere nur, wenn Sie dazu berechtigt sind.'
