@@ -73,7 +73,12 @@ for (const lang of ['hu','en','de']) {
 }
 const compiledCss = fs.readFileSync('dist/vipach-c-level.css', 'utf8');
 assert.doesNotMatch(compiledCss, analyticsNetwork);
-assert.doesNotMatch(fs.readFileSync('dist/index.html','utf8'), analyticsNetwork);
+const rootPage = fs.readFileSync('dist/index.html','utf8');
+assert.doesNotMatch(rootPage, analyticsNetwork);
+assert.ok(rootPage.includes('src="./analytics-consent.js?v=20261127-privacy"'), 'neutral entry also busts the former tag URL');
+for (const f of fs.readdirSync('dist').filter(f=>f.endsWith('.js'))) {
+  assert.doesNotMatch(fs.readFileSync('dist/'+f,'utf8'), analyticsNetwork, 'no analytics loader in '+f);
+}
 for (const lang of ['hu','en','de']) for (const kind of ['privacy','success']) {
   const auxiliary = fs.readFileSync(lang + '/' + kind + '/index.html','utf8');
   assert.match(auxiliary, /analytics-consent\.js\?v=20261127-privacy/);
