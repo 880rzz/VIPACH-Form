@@ -83,7 +83,7 @@
     'Mi az az egyszerű, békés és igaz mondat, amit szeretne, hogy a világ megértsen Önről vagy a cégről?': ['What simple, calm and truthful sentence should the world understand about you or the company?','Welchen einfachen, ruhigen und wahren Satz soll die Welt über Sie oder Ihr Unternehmen verstehen?'],
 
     'A kérdőív betöltése nem sikerült.': ['The questionnaire could not be loaded.','Der Fragebogen konnte nicht geladen werden.'],
-    'Kérjük, frissítse az oldalt. Ha a hiba megmarad, írjon az office@vipach.at címre.': ['Please refresh the page. If the problem persists, contact office@vipach.at.','Bitte laden Sie die Seite neu. Wenn das Problem weiterhin besteht, schreiben Sie an office@vipach.at.'],
+    'Kérjük, frissítse az oldalt. Ha a hiba megmarad, írjon az business@ukkv.at címre.': ['Please refresh the page. If the problem persists, contact business@ukkv.at.','Bitte laden Sie die Seite neu. Wenn das Problem weiterhin besteht, schreiben Sie an business@ukkv.at.'],
     'JavaScript szükséges.': ['JavaScript is required.','JavaScript ist erforderlich.'],
     'A kérdőív interaktív funkciói JavaScriptet igényelnek.': ['The questionnaire’s interactive features require JavaScript.','Die interaktiven Funktionen des Fragebogens benötigen JavaScript.']
   };
