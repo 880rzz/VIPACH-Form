@@ -3,10 +3,10 @@ GOOGLE WORKSPACE / GOOGLE APPS SCRIPT TELEPÍTÉS — VIPACH FORM
 Éles form domain: https://form.vipach.at
 
 Éles Web App URL az index.html-ben:
-https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec
+https://script.google.com/macros/s/AKfycbyArx1GvltKOeCTbBlK1gIvx5zjnMh-9fS7XGWLkJZ_RBHOVfGWEMpT7NAT8_U_zRd4/exec
 
 CONFIG ellenőrzés a .github/apps-script/google-apps-script-Code.gs fájlban:
-- RECIPIENT_EMAIL: office@vipach.at
+- RECIPIENT_EMAIL: business@ukkv.at
 - DEFAULT_SUCCESS_URL: https://form.vipach.at/hu/success/
 - STRICT_SOURCE_CHECK: true
 - ALLOWED_SOURCE_PREFIXES: https://form.vipach.at, http://form.vipach.at
@@ -33,7 +33,7 @@ Telepítés / frissítés:
 9. Who has access: Anyone.
 10. Deploy.
 11. Ellenőrizd, hogy a Web App URL továbbra is:
-https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec
+https://script.google.com/macros/s/AKfycbyArx1GvltKOeCTbBlK1gIvx5zjnMh-9fS7XGWLkJZ_RBHOVfGWEMpT7NAT8_U_zRd4/exec
 12. Éles tesztnél valós, saját e-mail-címmel ellenőrizd külön a HU / EN / DE visszaigazolást és a megfelelő success oldalt.
 
 GDPR / AVV megjegyzés:

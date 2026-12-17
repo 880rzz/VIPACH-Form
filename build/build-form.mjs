@@ -160,7 +160,7 @@ for (const file of ['CNAME', 'robots.txt']) {
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dist, file));
 }
 
-const endpoint = 'https://script.google.com/macros/s/AKfycbzBg2mqGap0S3vJpyEeHx_awSHYsCBMY_elTMq0HOlTJ7yOypdpuAfny88H0r3YaV1ILg/exec';
+const endpoint = 'https://script.google.com/macros/s/AKfycbyArx1GvltKOeCTbBlK1gIvx5zjnMh-9fS7XGWLkJZ_RBHOVfGWEMpT7NAT8_U_zRd4/exec';
 const built = read('dist/index.html');
 const builtEn = read('dist/en/index.html');
 const builtDe = read('dist/de/index.html');

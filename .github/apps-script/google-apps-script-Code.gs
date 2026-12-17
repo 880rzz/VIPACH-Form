@@ -11,7 +11,7 @@
  */
 
 const CONFIG = {
-  RECIPIENT_EMAIL: 'office@vipach.at',
+  RECIPIENT_EMAIL: 'business@ukkv.at',
   SPREADSHEET_NAME: 'Digitális Entitás Audit – beküldések',
   SHEET_NAME: 'Beküldések',
   DEFAULT_SUCCESS_URL: 'https://form.vipach.at/hu/success/',

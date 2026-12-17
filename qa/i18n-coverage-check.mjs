@@ -73,7 +73,7 @@ for (const section of legalAndCommercialSections) {
     if (clean.length < 12 || !hasHungarianSignal(clean)) continue;
     // Provider identity/address is intentionally language-neutral and must
     // remain byte-stable across languages for legal identification.
-    if (clean.includes('Schwedenplatz 2') && clean.includes('office@vipach.at')) continue;
+    if (clean.includes('Schwedenplatz 2') && clean.includes('business@ukkv.at')) continue;
     requireCoverage(`legal-commercial-${match[1].toLowerCase()}`, null, clean, false);
   }
 }
